@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KageVision Web — AI Anime Camera</title>
+<meta name="description" content="KageVision in your browser: AI background removal, anime teleport effects and ninja hand-sign triggers. Works on Windows, Mac and Android. All AI runs locally.">
+<meta name="theme-color" content="#0a0d14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">📷</text></svg>'>
+<style>
+:root{
+  --bg:#0a0d14; --bg2:#0e1320; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --txt:#e8ecf4; --dim:#9aa4b8; --faint:#67718a;
+  --acc1:#8b5cf6; --acc2:#38bdf8; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --grad:linear-gradient(135deg,#8b5cf6,#38bdf8);
+  --r:16px; --rs:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--txt);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px; line-height:1.5; min-height:100vh;
+}
+body::before{content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(600px 380px at 12% -8%, rgba(139,92,246,.16), transparent 65%),
+    radial-gradient(700px 420px at 88% 4%, rgba(56,189,248,.13), transparent 65%);
+}
+a{color:var(--acc2); text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit; color:inherit; cursor:pointer; border:none; background:none}
+select,input[type=file]{font:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:12px;
+  padding:10px clamp(12px,3vw,22px); background:rgba(10,13,20,.72); backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex; align-items:center; gap:11px; min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:20px;
+  background:var(--grad); box-shadow:0 4px 18px rgba(139,92,246,.45); flex:none}
+.brand b{font-size:clamp(15px,2.4vw,17px); letter-spacing:.2px; white-space:nowrap;
+  background:linear-gradient(90deg,#fff,#c9d4ff); -webkit-background-clip:text; background-clip:text; color:transparent}
+.badge{font-size:10px; font-weight:700; letter-spacing:1.5px; color:#cdd6ff;
+  background:rgba(139,92,246,.18); border:1px solid rgba(139,92,246,.45); padding:2px 7px; border-radius:99px; flex:none}
+.topbar .sp{flex:1}
+.iconbtn{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:17px;
+  background:var(--panel); border:1px solid var(--line); transition:.15s}
+.iconbtn:hover{background:var(--panel2); border-color:var(--line2)}
+
+/* ---------- layout ---------- */
+.layout{display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:18px;
+  max-width:1500px; margin:0 auto; padding:16px clamp(12px,3vw,22px) 26px}
+@media (max-width:960px){ .layout{grid-template-columns:1fr} }
+
+/* ---------- stage ---------- */
+.stage{position:relative; border-radius:var(--r); overflow:hidden; background:#000;
+  border:1px solid var(--line); aspect-ratio:16/9; max-width:100%;
+  display:flex; align-items:center; justify-content:center}
+.stage-col,.side{min-width:0}
+@supports not (aspect-ratio:1){ .stage{height:62vw; max-height:600px} }
+#output{width:100%; height:100%; object-fit:contain; display:block; background:#05070b}
+#cam{display:none}
+.hero{position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:14px; text-align:center; padding:20px;
+  background:radial-gradient(500px 300px at 50% 30%, rgba(139,92,246,.14), transparent 70%), rgba(8,10,16,.82);
+  backdrop-filter:blur(6px); transition:opacity .35s}
+.hero.off{opacity:0; pointer-events:none}
+.hero .big{font-size:clamp(38px,9vw,56px); line-height:1; filter:drop-shadow(0 6px 22px rgba(139,92,246,.5))}
+.hero h1{margin:0; font-size:clamp(19px,4.5vw,30px); letter-spacing:.2px}
+.hero p{margin:0; color:var(--dim); font-size:clamp(13px,2.6vw,15px); max-width:520px}
+.featchips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:560px}
+.featchips span{font-size:12px; color:#cfd8ea; background:var(--panel); border:1px solid var(--line);
+  padding:5px 11px; border-radius:99px}
+.stagechips{position:absolute; top:12px; left:12px; right:12px; z-index:4; display:flex; gap:8px; flex-wrap:wrap; pointer-events:none}
+.chip{display:inline-flex; align-items:center; gap:7px; font-size:12px; color:#dfe6f3;
+  background:rgba(5,8,14,.62); border:1px solid var(--line); padding:5px 11px; border-radius:99px; backdrop-filter:blur(8px)}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--faint); flex:none}
+.chip.ok .dot{background:var(--ok); box-shadow:0 0 8px var(--ok)}
+.chip.bad .dot{background:var(--bad)}
+.chip.warn .dot{background:var(--warn)}
+.chip.live .dot{background:var(--bad); box-shadow:0 0 8px var(--bad); animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+.stagebar{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:6;
+  display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:99px;
+  background:rgba(5,8,14,.62); border:1px solid var(--line); backdrop-filter:blur(10px)}
+.sbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:17px;
+  background:var(--panel); border:1px solid var(--line); transition:.15s; position:relative}
+.sbtn:hover{background:var(--panel2)}
+.sbtn.on{border-color:var(--bad); box-shadow:0 0 0 3px rgba(248,113,113,.18)}
+.sbtn.rec.on{background:rgba(248,113,113,.2)}
+#btnTeleport{width:54px;height:54px;font-size:22px;background:var(--grad);
+  border:none; box-shadow:0 4px 20px rgba(139,92,246,.5)}
+#btnTeleport:disabled{filter:grayscale(1) brightness(.6); cursor:not-allowed}
+#chargeRing{position:absolute; inset:-6px; pointer-events:none; transform:rotate(-90deg)}
+#chargeRing circle{fill:none; stroke:#fbbf24; stroke-width:3.5; stroke-linecap:round;
+  stroke-dasharray:188.5; stroke-dashoffset:188.5; transition:stroke-dashoffset .06s linear;
+  filter:drop-shadow(0 0 6px rgba(251,191,36,.8))}
+
+/* ---------- side panel ---------- */
+.side{background:var(--panel); border:1px solid var(--line); border-radius:var(--r);
+  backdrop-filter:blur(12px); overflow:hidden; align-self:start}
+.tabs{display:flex; gap:4px; padding:8px; border-bottom:1px solid var(--line); overflow-x:auto}
+.tab{flex:0 0 auto; padding:9px 11px; border-radius:10px; font-size:13px; color:var(--dim);
+  text-align:center; transition:.15s; white-space:nowrap}
+.tab:hover{color:var(--txt); background:var(--panel2)}
+.tab.on{color:#fff; background:rgba(139,92,246,.22); font-weight:600;
+  box-shadow:inset 0 -2px 0 var(--acc1)}
+.panel{display:none; padding:16px; overflow-y:auto; max-height:min(74vh,760px)}
+.panel.on{display:block}
+.panel h3{margin:2px 0 10px; font-size:11px; letter-spacing:1.6px; text-transform:uppercase; color:var(--faint)}
+.panel .sub{font-size:13px; color:var(--dim); margin:0 0 12px}
+.optgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(102px,1fr)); gap:8px}
+.opt{padding:10px 6px; border-radius:var(--rs); background:var(--panel); border:1px solid var(--line);
+  display:flex; flex-direction:column; align-items:center; gap:5px; transition:.15s; text-align:center}
+.opt .ic{font-size:20px; line-height:1}
+.opt .nm{font-size:12px; color:#d5dceb}
+.opt:hover{border-color:var(--line2)}
+.opt.on{border-color:rgba(139,92,246,.65); background:rgba(139,92,246,.14);
+  box-shadow:0 0 0 1px rgba(139,92,246,.35), 0 4px 14px rgba(139,92,246,.12)}
+.opt.dis{opacity:.45; cursor:not-allowed}
+.row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0}
+.row + .row{border-top:1px solid var(--line)}
+.row .lbl{font-size:13.5px} .row .lbl small{display:block; color:var(--faint); font-size:11.5px}
+/* switch */
+.sw{position:relative; width:44px; height:25px; flex:none}
+.sw input{opacity:0; width:0; height:0; position:absolute}
+.sw i{position:absolute; inset:0; border-radius:99px; background:rgba(255,255,255,.14); transition:.18s}
+.sw i::after{content:""; position:absolute; top:3px; left:3px; width:19px; height:19px; border-radius:50%;
+  background:#fff; transition:.18s; box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.sw input:checked + i{background:var(--acc1)}
+.sw input:checked + i::after{transform:translateX(19px)}
+select.field,input.field{width:100%; background:var(--bg2); color:var(--txt); border:1px solid var(--line2);
+  border-radius:10px; padding:9px 11px; font-size:13.5px; outline:none}
+select.field:focus{border-color:var(--acc1)}
+input[type=range]{width:100%; accent-color:var(--acc1); height:26px}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 16px;
+  border-radius:11px; font-size:14px; font-weight:600; background:var(--panel2);
+  border:1px solid var(--line2); transition:.15s}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn.primary{background:var(--grad); border:none; color:#fff; box-shadow:0 4px 18px rgba(139,92,246,.4)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.hint{font-size:12.5px; color:var(--faint); margin:8px 0 0}
+.note{font-size:12.5px; color:var(--dim); background:rgba(56,189,248,.08); border:1px solid rgba(56,189,248,.22);
+  border-radius:10px; padding:10px 12px; margin:10px 0}
+.note.warn{background:rgba(251,191,36,.08); border-color:rgba(251,191,36,.25)}
+.stylegrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(106px,1fr)); gap:8px}
+.kbd{display:inline-block; padding:1px 7px; border-radius:6px; background:var(--panel2);
+  border:1px solid var(--line2); border-bottom-width:2px; font-size:12px; font-family:ui-monospace,monospace}
+.oklist{list-style:none; padding:0; margin:8px 0 0}
+.oklist li{padding:4px 0; font-size:13px; color:var(--dim)}
+.oklist li::before{content:"✓ "; color:var(--ok); font-weight:700}
+.err{font-size:13px; color:#fca5a5; background:rgba(248,113,113,.09); border:1px solid rgba(248,113,113,.3);
+  border-radius:10px; padding:10px 12px; margin:10px 0; display:none}
+.err.show{display:block}
+
+/* ---------- toasts / loading ---------- */
+#toaster{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:100;
+  display:flex; flex-direction:column; gap:8px; align-items:center; width:min(92vw,480px); pointer-events:none}
+.toast{width:100%; background:rgba(14,19,32,.94); border:1px solid var(--line2); border-left:3px solid var(--acc2);
+  border-radius:11px; padding:10px 14px; font-size:13.5px; box-shadow:0 10px 30px rgba(0,0,0,.5);
+  animation:tin .25s ease}
+.toast.err{border-left-color:var(--bad)} .toast.ok{border-left-color:var(--ok)} .toast.warn{border-left-color:var(--warn)}
+@keyframes tin{from{opacity:0; transform:translateY(10px)}}
+#loading{position:fixed; inset:0; z-index:120; display:none; flex-direction:column; gap:16px;
+  align-items:center; justify-content:center; background:rgba(6,8,13,.8); backdrop-filter:blur(6px)}
+#loading.show{display:flex}
+.spin{width:46px; height:46px; border-radius:50%; border:4px solid rgba(255,255,255,.12);
+  border-top-color:var(--acc1); animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#loadingTxt{color:var(--dim); font-size:14px}
+footer{max-width:1500px; margin:0 auto; padding:0 22px 30px; color:var(--faint); font-size:12.5px; text-align:center}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">📷</div>
+    <b>KageVision</b><span class="badge">WEB</span>
+  </div>
+  <div class="sp"></div>
+  <a class="iconbtn" href="https://github.com/arpitnayan123-bot/Facecam" target="_blank" rel="noopener" title="GitHub repo" aria-label="GitHub repo">⭐</a>
+  <button class="iconbtn" id="btnFull" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
+</header>
+
+<main class="layout">
+  <section class="stage-col">
+    <div class="stage" id="stage">
+      <video id="cam" playsinline autoplay muted></video>
+      <canvas id="output"></canvas>
+
+      <div class="hero" id="hero">
+        <div class="big">🥷</div>
+        <h1>KageVision Web</h1>
+        <p>AI background removal, 13 anime teleport effects and ninja hand-sign triggers — all running locally in your browser.</p>
+        <div class="featchips">
+          <span>🧠 Person matting</span><span>⚡ Teleport FX</span><span>✋ Gesture trigger</span>
+          <span>📸 Snapshot</span><span>⏺ Clip recording</span><span>🔒 Private: nothing uploaded</span>
+        </div>
+        <button class="btn primary" id="btnStart">🎥&nbsp; Enable Camera</button>
+        <div class="hint" id="heroHint">Camera permission required · works best in Chrome / Edge / Safari</div>
+        <div class="err" id="heroErr"></div>
+      </div>
+
+      <div class="stagechips">
+        <span class="chip" id="chipCam"><i class="dot"></i><span id="chipCamTxt">Camera off</span></span>
+        <span class="chip" id="chipGesture"><i class="dot"></i><span id="chipGestureTxt">Gestures: OFF</span></span>
+        <span class="chip" id="chipRec"><i class="dot"></i><span id="chipRecTxt">REC</span></span>
+      </div>
+
+      <div class="stagebar">
+        <button class="sbtn" id="btnStop" title="Stop camera" aria-label="Stop camera">⏹</button>
+        <button class="sbtn" id="btnFlip" title="Flip camera (mobile)" aria-label="Flip camera">🔄</button>
+        <button class="sbtn" id="btnSnap" title="Snapshot (S)" aria-label="Snapshot">📸</button>
+        <button class="sbtn rec" id="btnRec" title="Record clip (R)" aria-label="Record">⏺</button>
+        <button class="sbtn" id="btnTeleport" title="Teleport! (T)" aria-label="Teleport" disabled>⚡
+          <svg id="chargeRing" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/></svg>
+        </button>
+      </div>
+    </div>
+    <footer>KageVision Web — every frame is processed on-device. No video ever leaves your browser. <a href="https://github.com/arpitnayan123-bot/Facecam" target="_blank" rel="noopener">Source &amp; desktop app</a></footer>
+  </section>
+
+  <aside class="side">
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-p="camera">🎥 Camera</button>
+      <button class="tab" data-p="background">🖼️ Background</button>
+      <button class="tab" data-p="teleport">⚡ Teleport</button>
+      <button class="tab" data-p="settings">⚙️ Settings</button>
+      <button class="tab" data-p="help">❓ Help</button>
+    </nav>
+
+    <div class="panel on" id="panel-camera">
+      <h3>Camera</h3>
+      <p class="sub">Choose your input device. All processing happens on this device.</p>
+      <label style="font-size:12px;color:var(--faint)">Device</label>
+      <select class="field" id="selDevice" style="margin:6px 0 12px"><option>Default camera</option></select>
+      <div class="row"><div class="lbl">Status<small id="resInfo">Resolution —</small></div><span class="chip" id="chipCam2"><i class="dot"></i><span id="chipCam2Txt">off</span></span></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn primary" id="btnStart2" style="flex:1">Start</button>
+        <button class="btn" id="btnStop2" style="flex:1">Stop</button>
+      </div>
+      <p class="hint">Shortcut: <span class="kbd">T</span> teleport · <span class="kbd">S</span> snapshot · <span class="kbd">R</span> record · <span class="kbd">M</span> mirror · <span class="kbd">F</span> fullscreen</p>
+    </div>
+
+    <div class="panel" id="panel-background">
+      <h3>Background</h3>
+      <p class="sub">AI person matting keeps you in frame and replaces everything behind you.</p>
+      <div class="optgrid" id="bgGrid">
+        <button class="opt on" data-bg="off"><span class="ic">🚫</span><span class="nm">Original</span></button>
+        <button class="opt" data-bg="black"><span class="ic">⬛</span><span class="nm">Black</span></button>
+        <button class="opt" data-bg="blur"><span class="ic">🌫️</span><span class="nm">Blur</span></button>
+        <button class="opt" data-bg="studio"><span class="ic">🎬</span><span class="nm">Studio</span></button>
+        <button class="opt" data-bg="neon"><span class="ic">🌃</span><span class="nm">Neon</span></button>
+        <button class="opt" data-bg="sunset"><span class="ic">🌅</span><span class="nm">Sunset</span></button>
+        <button class="opt" data-bg="image"><span class="ic">📁</span><span class="nm">Custom…</span></button>
+      </div>
+      <input type="file" id="bgFile" accept="image/*" style="display:none">
+      <div id="blurRow" style="display:none;margin-top:12px">
+        <label style="font-size:12px;color:var(--faint)">Blur strength <span id="blurVal">12</span>px</label>
+        <input type="range" id="blurAmt" min="4" max="28" step="1" value="12">
+      </div>
+      <div class="note" id="bgNote">The AI model (~2 MB) loads once, the first time you pick a background.</div>
+      <div class="err" id="bgErr">AI background model failed to load. Check your connection and reload, or keep using effects &amp; capture.</div>
+    </div>
+
+    <div class="panel" id="panel-teleport">
+      <h3>Teleport Style</h3>
+      <p class="sub">Pick the effect that plays when you trigger a teleport.</p>
+      <div class="stylegrid" id="styleGrid"></div>
+      <h3 style="margin-top:16px">Gesture Trigger</h3>
+      <div class="row"><div class="lbl">Hand gestures<small>Hold a ninja sign ~0.2s to teleport</small></div>
+        <label class="sw"><input type="checkbox" id="swGest"><i></i></label></div>
+      <div style="margin-top:10px">
+        <label style="font-size:12px;color:var(--faint)">Trigger sign</label>
+        <select class="field" id="selSign" style="margin-top:6px">
+          <option value="any">Any ninja sign (open palm)</option>
+          <option value="seal">Two-hand seal</option>
+        </select>
+      </div>
+      <div style="margin-top:10px">
+        <label style="font-size:12px;color:var(--faint)">Cooldown <span id="cdVal">2.5</span>s</label>
+        <input type="range" id="cdAmt" min="1" max="8" step="0.5" value="2.5">
+      </div>
+      <div class="note">Stand back so your hand fits in frame. When the ⚡ ring charges, the jutsu fires. Tip: <span class="kbd">T</span> also works.</div>
+    </div>
+
+    <div class="panel" id="panel-settings">
+      <h3>Display</h3>
+      <div class="row"><div class="lbl">Mirror preview<small>Selfie view — flips output for you and the recording</small></div>
+        <label class="sw"><input type="checkbox" id="swMirror" checked><i></i></label></div>
+      <h3 style="margin-top:14px">Performance</h3>
+      <div class="row"><div class="lbl">Quality<small>Lower = smoother on older phones</small></div>
+        <select class="field" id="selQuality" style="width:auto">
+          <option value="auto">Auto</option><option value="high">High</option><option value="lite">Lite</option>
+        </select></div>
+      <div class="row"><div class="lbl">AI processing rate<small>Segmentation frames per second cap</small></div>
+        <select class="field" id="selFps" style="width:auto">
+          <option value="30">30 fps</option><option value="20">20 fps</option><option value="15">15 fps</option>
+        </select></div>
+      <h3 style="margin-top:14px">About</h3>
+      <ul class="oklist">
+        <li>Web adaptation of the KageVision desktop app</li>
+        <li>MediaPipe AI models run fully on-device</li>
+        <li>No account, no license, no upload</li>
+      </ul>
+      <button class="btn wide" id="btnReset" style="margin-top:12px">Reset settings</button>
+    </div>
+
+    <div class="panel" id="panel-help">
+      <h3>Use it as a webcam</h3>
+      <p class="sub">Browsers can't create a system virtual camera, so feed this page into your meeting app like this:</p>
+      <ul class="oklist">
+        <li><b>Desktop (Zoom / Meet / Teams):</b> open this page in <b>OBS</b> as a Browser Source, then start <b>OBS Virtual Camera</b> and select it in your app.</li>
+        <li><b>OBS steps:</b> Sources → + → Browser → paste this page's URL → OK → Start Virtual Camera.</li>
+        <li><b>Android / iPhone:</b> record a clip (⏺) and share it, or point another device's camera at your screen.</li>
+      </ul>
+      <h3 style="margin-top:16px">Gestures</h3>
+      <ul class="oklist">
+        <li>Open palm = ninja sign. Enable in the ⚡ Teleport panel.</li>
+        <li>Two-hand seal = both palms together, fingers up.</li>
+        <li>Hold the sign ~0.2s until the ring charges.</li>
+      </ul>
+      <h3 style="margin-top:16px">Privacy</h3>
+      <p class="sub">Camera frames never leave your device. The AI models are downloaded once from Google's CDN and run in-browser via WebAssembly/WebGPU.</p>
+      <h3 style="margin-top:16px">Desktop app (Windows)</h3>
+      <p class="sub">The original KageVision WPF app with true virtual-camera output lives on the <span class="kbd">desktop-app</span> branch of this repo.</p>
+      <a class="btn wide" href="https://github.com/arpitnayan123-bot/Facecam/archive/refs/heads/desktop-app.zip">⬇️ Download Windows version (.zip)</a>
+      <p class="hint">Unzip → run <span class="kbd">1-Setup-VirtualCamera.bat</span> as admin → open KageVision.exe.</p>
+    </div>
+  </aside>
+</main>
+</div>
+
+<div id="toaster"></div>
+<div id="loading"><div class="spin"></div><div id="loadingTxt">Loading AI model…</div></div>
+<script type="module">
+/* ================= KageVision Web ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const LS='kagevision-web-v1';
+const state={mirror:true,bg:'off',blur:12,style:'random',gestures:false,gestureMode:'any',cooldown:2.5,quality:'auto',fpsCap:30};
+try{Object.assign(state,JSON.parse(localStorage.getItem(LS)||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}};
+
+const video=$('#cam'), out=$('#output'), hero=$('#hero'), stage=$('#stage');
+const octx=out.getContext('2d');
+let stream=null, camOn=false, facing='user', deviceInfos=[];
+
+/* ---------- toasts ---------- */
+function toast(msg,type='',ms=3800){
+  const t=document.createElement('div'); t.className='toast '+type; t.textContent=msg;
+  $('#toaster').appendChild(t); setTimeout(()=>{t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),320);},ms);
+}
+function setChip(which,mode,txt){
+  const map={cam:[$('#chipCam'),$('#chipCamTxt'),$('#chipCam2'),$('#chipCam2Txt')],cam2:[$('#chipCam2'),$('#chipCam2Txt')],gest:[$('#chipGesture'),$('#chipGestureTxt')],rec:[$('#chipRec'),$('#chipRecTxt')]};
+  const els=map[which]; if(!els) return;
+  for(let i=0;i<els.length;i+=2){ els[i].className='chip '+(mode||''); els[i+1].textContent=txt; }
+}
+function setLoading(on,txt){ $('#loading').classList.toggle('show',!!on); if(txt)$('#loadingTxt').textContent=txt; }
+function showErr(box,msg){ const e=$(box); if(msg){e.textContent=msg; e.classList.add('show');} else e.classList.remove('show'); }
+
+/* ---------- tabs ---------- */
+$$('#tabs .tab').forEach(b=>b.addEventListener('click',()=>{
+  $$('#tabs .tab').forEach(x=>x.classList.toggle('on',x===b));
+  $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='panel-'+b.dataset.p));
+}));
+
+/* ---------- styles grid ---------- */
+const STYLES=[
+  ['random','Random','🎲'],['apparition','Apparition','👻'],['beam','Beam','🔆'],['blink','Blink','🌓'],
+  ['crows','Crows','🐦'],['flash','Flash','🌟'],['leaves','Leaves','🍃'],['lightning','Lightning','⚡'],
+  ['portal','Portal','🌀'],['rain','Rain','🌧️'],['smoke','Smoke Burst','💨'],['speed','Speed','🚄'],
+  ['substitution','Substitution','🪵'],['vortex','Vortex','🌪️']
+];
+$('#styleGrid').innerHTML=STYLES.map(([id,nm,ic])=>`<button class="opt${state.style===id?' on':''}" data-st="${id}"><span class="ic">${ic}</span><span class="nm">${nm}</span></button>`).join('');
+$$('#styleGrid .opt').forEach(b=>b.addEventListener('click',()=>{
+  state.style=b.dataset.st; save();
+  $$('#styleGrid .opt').forEach(x=>x.classList.toggle('on',x===b));
+}));
+
+/* ---------- background panel ---------- */
+$$('#bgGrid .opt').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.bg==='image'&&!bgImage){$('#bgFile').click(); return;}
+  applyBg(b.dataset.bg);
+}));
+function applyBg(v){
+  state.bg=v; save();
+  $$('#bgGrid .opt').forEach(x=>x.classList.toggle('on',x.dataset.bg===v));
+  $('#blurRow').style.display=v==='blur'?'block':'none';
+  if(v!=='off') ensureSeg();
+}
+$('#blurAmt').addEventListener('input',e=>{state.blur=+e.target.value; save(); $('#blurVal').textContent=state.blur;});
+$('#bgFile').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const img=new Image(); img.onload=()=>{bgImage=img; applyBg('image'); toast('Custom background applied','ok');};
+  img.onerror=()=>toast('Could not read that image','err');
+  img.src=URL.createObjectURL(f);
+});
+
+/* ---------- teleport panel ---------- */
+$('#swGest').checked=state.gestures;
+$('#swGest').addEventListener('change',e=>{state.gestures=e.target.checked; save(); syncGestChip(); if(state.gestures) ensureHands();});
+$('#selSign').value=state.gestureMode;
+$('#selSign').addEventListener('change',e=>{state.gestureMode=e.target.value; save();});
+$('#cdAmt').value=state.cooldown; $('#cdVal').textContent=state.cooldown;
+$('#cdAmt').addEventListener('input',e=>{state.cooldown=+e.target.value; save(); $('#cdVal').textContent=state.cooldown;});
+function syncGestChip(){
+  if(!state.gestures) setChip('gest','','Gestures: OFF');
+  else setChip('gest','ok','Gestures: ON');
+}
+syncGestChip();
+
+/* ---------- settings panel ---------- */
+$('#swMirror').checked=state.mirror;
+$('#swMirror').addEventListener('change',e=>{state.mirror=e.target.checked; save();});
+$('#selQuality').value=state.quality;
+$('#selQuality').addEventListener('change',e=>{state.quality=e.target.value; save();});
+$('#selFps').value=String(state.fpsCap);
+$('#selFps').addEventListener('change',e=>{state.fpsCap=+e.target.value; save();});
+$('#btnReset').addEventListener('click',()=>{localStorage.removeItem(LS); location.reload();});
+
+/* ---------- camera ---------- */
+async function startCam(){
+  if(!navigator.mediaDevices?.getUserMedia){ showErr('#heroErr','Camera API unavailable. If you opened this file directly, serve it over HTTPS (e.g. via Vercel) instead.'); return; }
+  $('#btnStart').disabled=true; setChip('cam','warn','Starting…');
+  try{
+    stopStream(false);
+    const v=state.__dev?{deviceId:{exact:state.__dev}}:{facingMode:facing,width:{ideal:1280},height:{ideal:720}};
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:v});
+    video.srcObject=stream; await video.play();
+    camOn=true; hero.classList.add('off'); showErr('#heroErr',null);
+    $('#btnTeleport').disabled=false; $('#btnStart').disabled=false;
+    setChip('cam','ok','Camera live'); setChip('cam2','ok','live');
+    fillDevices(); updateRes();
+    toast('Camera started','ok');
+  }catch(err){
+    $('#btnStart').disabled=false; setChip('cam','bad','Camera error'); setChip('cam2','bad','error');
+    let m='Camera error: '+err.name;
+    if(err.name==='NotAllowedError') m='Camera permission denied. Allow camera access in your browser (padlock icon → Site settings → Camera → Allow), then click again.';
+    else if(err.name==='NotFoundError') m='No camera found on this device.';
+    else if(err.name==='NotReadableError') m='Camera is in use by another app. Close it and retry.';
+    if(location.protocol==='file:') m+=' Note: cameras only work on HTTPS pages — open the deployed site.';
+    showErr('#heroErr',m);
+  }
+}
+function stopStream(toastIt=true){
+  if(recActive) stopRec();
+  if(stream){stream.getTracks().forEach(t=>t.stop()); stream=null;}
+  video.srcObject=null; camOn=false;
+  hero.classList.remove('off'); $('#btnTeleport').disabled=true;
+  setChip('cam','','Camera off'); setChip('cam2','','off'); $('#resInfo').textContent='Resolution —';
+  if(toastIt) toast('Camera stopped');
+}
+async function fillDevices(){
+  try{
+    deviceInfos=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+    const sel=$('#selDevice'); sel.innerHTML='';
+    deviceInfos.forEach((d,i)=>{const o=document.createElement('option'); o.value=d.deviceId; o.textContent=d.label||('Camera '+(i+1)); sel.appendChild(o);});
+    if(state.__dev){sel.value=state.__dev;}
+  }catch(e){}
+}
+$('#selDevice').addEventListener('change',e=>{state.__dev=e.target.value||null; save(); if(camOn) startCam();});
+function updateRes(){ $('#resInfo').textContent=video.videoWidth?`Resolution ${video.videoWidth}×${video.videoHeight}`:'Resolution —'; }
+video.addEventListener('loadedmetadata',updateRes);
+$('#btnStart').addEventListener('click',startCam);
+$('#btnStart2').addEventListener('click',startCam);
+$('#btnStop').addEventListener('click',()=>stopStream());
+$('#btnStop2').addEventListener('click',()=>stopStream());
+$('#btnFlip').addEventListener('click',()=>{facing=facing==='user'?'environment':'user'; if(camOn)startCam();});
+$('#btnFull').addEventListener('click',()=>{
+  if(document.fullscreenElement) document.exitFullscreen();
+  else stage.requestFullscreen?.().catch(()=>toast('Fullscreen not available','warn'));
+});
+/* ================= AI (MediaPipe, on-device) ================= */
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const SEG_MODEL='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
+const HAND_MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task';
+let vision=null, fileset=null, segmenter=null, handLandmarker=null;
+let segState='idle', handState='idle', bgImage=null, invertMask=null, invertN=0, invertSum=0, maskReady=false;
+
+async function loadVision(){
+  if(!vision) vision=await import(MP+'/vision_bundle.mjs');
+  if(!fileset) fileset=await vision.FilesetResolver.forVisionTasks(MP+'/wasm');
+}
+async function ensureSeg(){
+  if(segState!=='idle') return segState==='ready';
+  segState='loading'; setLoading(true,'Loading background AI model…'); applyBg(state.bg);
+  try{
+    await loadVision();
+    const opts=d=>({baseOptions:{modelAssetPath:SEG_MODEL,delegate:d},runningMode:'VIDEO',outputCategoryMask:false,outputConfidenceMasks:true});
+    try{ segmenter=await vision.ImageSegmenter.createFromOptions(fileset,opts('GPU')); }
+    catch(e){ segmenter=await vision.ImageSegmenter.createFromOptions(fileset,opts('CPU')); }
+    segState='ready'; toast('Background AI ready','ok');
+  }catch(e){ console.error('seg load failed',e); segState='failed'; $('#bgErr').classList.add('show'); toast('AI background model failed to load — effects and capture still work','err',6000); }
+  finally{ setLoading(false); }
+  return segState==='ready';
+}
+async function ensureHands(){
+  if(handState!=='idle') return handState==='ready';
+  handState='loading'; setLoading(true,'Loading gesture AI model…');
+  try{
+    await loadVision();
+    const opts=d=>({baseOptions:{modelAssetPath:HAND_MODEL,delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:0.5});
+    try{ handLandmarker=await vision.HandLandmarker.createFromOptions(fileset,opts('GPU')); }
+    catch(e){ handLandmarker=await vision.HandLandmarker.createFromOptions(fileset,opts('CPU')); }
+    handState='ready'; toast('Gesture AI ready — hold a ninja sign to teleport','ok');
+  }catch(e){ console.error('hands load failed',e); handState='failed'; state.gestures=false; $('#swGest').checked=false; save(); syncGestChip(); toast('Gesture AI unavailable on this device','err'); }
+  finally{ setLoading(false); }
+  return handState==='ready';
+}
+
+/* ================= render pipeline ================= */
+const frameC=document.createElement('canvas'), fctx=frameC.getContext('2d');
+const personC=document.createElement('canvas'), pctx=personC.getContext('2d');
+const maskC=document.createElement('canvas'), mctx=maskC.getContext('2d');
+let grads={built:false,g:{}};
+function buildGrads(w,h){
+  const L=(x0,y0,x1,y1,stops)=>{const g=fctx.createLinearGradient(x0,y0,x1,y1); stops.forEach(([o,c])=>g.addColorStop(o,c)); return g;};
+  const R=(x,y,r,stops)=>{const g=fctx.createRadialGradient(x,y,0,x,y,r); stops.forEach(([o,c])=>g.addColorStop(o,c)); return g;};
+  grads.g.studio=R(w*0.5,h*0.32,Math.max(w,h)*0.75,[[0,'#3b4a6b'],[0.55,'#1c2438'],[1,'#0a0e18']]);
+  grads.g.neon=L(0,h*0.25,w,h,[[0,'#312e81'],[0.55,'#701a75'],[1,'#0f0a1e']]);
+  grads.g.sunset=L(0,0,0,h,[[0,'#f59e0b'],[0.5,'#c2410c'],[1,'#431407']]);
+  grads.built=true;
+}
+function drawBg(w,h){
+  const bg=state.bg;
+  if(bg==='off'){ fctx.drawImage(video,0,0,w,h); return; }
+  if(bg==='black'){ fctx.fillStyle='#000'; fctx.fillRect(0,0,w,h); return; }
+  if(bg==='blur'){ fctx.filter=`blur(${state.blur}px)`; fctx.drawImage(video,-w*0.03,-h*0.03,w*1.06,h*1.06); fctx.filter='none'; return; }
+  if(bg==='image'&&bgImage){
+    const iw=bgImage.width, ih=bgImage.height, s=Math.max(w/iw,h/ih), dw=iw*s, dh=ih*s;
+    fctx.drawImage(bgImage,(w-dw)/2,(h-dh)/2,dw,dh); return;
+  }
+  if(!grads.built||grads.w!==w) { grads.w=w; buildGrads(w,h); }
+  fctx.fillStyle=grads.g[bg]||'#000'; fctx.fillRect(0,0,w,h);
+}
+let procTimes=[], lastSegT=0, frameNo=0;
+function calcSkip(){
+  if(state.quality==='high') return 1;
+  if(state.quality==='lite') return 2;
+  const avg=procTimes.length?procTimes.reduce((a,b)=>a+b,0)/procTimes.length:0;
+  return avg>70?3:avg>34?2:1;
+}
+function runSeg(now){
+  const t0=performance.now();
+  let res=null;
+  try{ res=segmenter.segmentForVideo?segmenter.segmentForVideo(video,t0):segmenter.segment(video,t0); }
+  catch(e){ res=null; }
+  try{
+    if(!res||!res.confidenceMasks||!res.confidenceMasks.length) return;
+    const mask=res.confidenceMasks[0], arr=mask.getAsFloat32Array(), mw=mask.width, mh=mask.height;
+    if(mw===0||mh===0) return;
+    if(invertMask===null){
+      let s=0; for(let i=0;i<arr.length;i++) s+=arr[i];
+      invertSum+=s/arr.length; invertN++;
+      if(invertN>=14) invertMask=(invertSum/invertN)>0.55;
+    }
+    const inv=invertMask===true;
+    const img=mctx.createImageData(mw,mh), d=img.data;
+    for(let i=0;i<arr.length;i++){
+      const p=inv?1-arr[i]:arr[i];
+      const a=p<=0.42?0:p>=0.62?1:(p-0.42)/0.2;
+      const j=i*4; d[j]=255; d[j+1]=255; d[j+2]=255; d[j+3]=a*255;
+    }
+    if(maskC.width!==mw){maskC.width=mw;} if(maskC.height!==mh){maskC.height=mh;}
+    mctx.putImageData(img,0,0); maskReady=true;
+    procTimes.push(performance.now()-t0); if(procTimes.length>30) procTimes.shift();
+  } finally { try{res&&res.close&&res.close();}catch(e){} }
+}
+
+/* ================= gestures ================= */
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function countExt(h){
+  const w=h[0]; let n=0;
+  const pairs=[[8,6,1.15],[12,10,1.15],[16,14,1.15],[20,18,1.15],[4,2,1.3]];
+  for(const [tip,pip,k] of pairs){ if(dist(h[tip],w)>dist(h[pip],w)*k) n++; }
+  return n;
+}
+const ringEl=$('#chargeRing').firstElementChild;
+function ring(p){ ringEl.style.strokeDashoffset=String(188.5*(1-Math.min(1,Math.max(0,p)))); }
+let chargeStart=null, lastFire=0;
+function runHands(now){
+  if(state.gestures&&handState==='idle'){ ensureHands(); return; }
+  if(!state.gestures||handState!=='ready') return;
+  if(state.quality==='lite'&&frameNo%2) return;
+  let res=null;
+  try{ res=handLandmarker.detectForVideo(video,now); }catch(e){ return; }
+  const hands=(res&&res.landmarks)||[];
+  let label='', fire=false;
+  if(hands.length){
+    const open=hands.map(countExt);
+    const palm=open[0]>=4||(hands[1]&&open[1]>=4);
+    const seal=hands.length>=2&&open[0]>=2&&open[1]>=2&&dist(hands[0][8],hands[1][8])<(dist(hands[0][0],hands[0][9])+dist(hands[1][0],hands[1][9]))*0.45;
+    const cond=state.gestureMode==='seal'?seal:palm;
+    label=seal?'Two-hand seal!':(palm?'Ninja sign detected':'Hands: '+hands.length);
+    if(cond&&!fxActive){
+      if(chargeStart===null) chargeStart=now;
+      const pr=(now-chargeStart)/200;
+      ring(pr);
+      if(pr>=1&&now-lastFire>state.cooldown*1000){ lastFire=now; chargeStart=null; ring(0); fire=true; }
+    } else { chargeStart=null; ring(0); }
+  } else { chargeStart=null; ring(0); label='Show a hand'; }
+  setChip('gest',fire?'ok':(hands.length?'warn':''),label);
+  if(fire) triggerTeleport();
+}
+
+/* ================= main loop ================= */
+function loop(now){
+  requestAnimationFrame(loop);
+  if(!camOn||!video.videoWidth) return;
+  const W=video.videoWidth, H=video.videoHeight;
+  if(out.width!==W||out.height!==H){ out.width=W; out.height=H; frameC.width=W; frameC.height=H; personC.width=W; personC.height=H; grads.built=false; }
+  frameNo++;
+  /* AI throttling */
+  if(state.bg!=='off'&&segState==='idle') ensureSeg();
+  const skip=calcSkip();
+  if(state.bg!=='off'&&segState==='ready'&&now-lastSegT>=1000/state.fpsCap&&frameNo%skip===0){ lastSegT=now; runSeg(now); }
+  /* compose background layer */
+  drawBg(W,H);
+  /* draw person over background using AI mask */
+  if(state.bg!=='off'&&segState==='ready'&&maskReady){
+    pctx.drawImage(video,0,0,W,H);
+    pctx.globalCompositeOperation='destination-in';
+    pctx.imageSmoothingEnabled=true; pctx.imageSmoothingQuality='high';
+    pctx.drawImage(maskC,0,0,W,H);
+    pctx.globalCompositeOperation='source-over';
+    fctx.drawImage(personC,0,0,W,H);
+  }
+  /* mirrored final draw */
+  octx.save();
+  if(state.mirror){ octx.translate(W,0); octx.scale(-1,1); }
+  octx.drawImage(frameC,0,0,W,H);
+  octx.restore();
+  /* hands + effects */
+  runHands(now);
+  drawFX(octx,W,H,now);
+}
+requestAnimationFrame(loop);
+/* ================= teleport effects ================= */
+const FX_DUR=1150;
+let fx=null, fxActive=false;
+function triggerTeleport(){
+  if(!camOn){ toast('Start the camera first','warn'); return; }
+  if(fxActive) return;
+  const id=state.style==='random'?STYLES[1+Math.floor(Math.random()*13)][0]:state.style;
+  const snap=document.createElement('canvas'); snap.width=frameC.width; snap.height=frameC.height;
+  snap.getContext('2d').drawImage(frameC,0,0);
+  fx={id,t0:performance.now(),snap,parts:makeParts(id)};
+  fxActive=true;
+}
+function drawFX(ctx,w,h,now){
+  if(!fx) return;
+  const t=(now-fx.t0)/FX_DUR;
+  if(t>=1){ fx=null; fxActive=false; return; }
+  const fn=FXFN[fx.id]; if(fn) fn(ctx,w,h,t,fx);
+}
+const R=Math.random, TAU=Math.PI*2;
+function makeParts(id){
+  const P={};
+  if(id==='smoke'||id==='substitution'){ P.puffs=Array.from({length:id==='substitution'?85:70},()=>({a:R()*TAU,v:.25+R()*.75,s:.10+R()*.22,g:R()})); }
+  if(id==='crows'){ P.birds=Array.from({length:12},()=>({x:-.1, y:.15+R()*.6, vx:.25+R()*.4, vy:(R()-.5)*.16, s:.5+R()*.8, ph:R()*TAU})); }
+  if(id==='leaves'){ P.leaves=Array.from({length:42},()=>({x:R(),y:-.05*R()+R()*.3,vy:.5+R()*.6,ph:R()*TAU,sw:.05+R()*.1,rs:(R()-.5)*9,s:.5+R()*.9,c:R()<.5?'#84cc16':(R()<.5?'#f59e0b':'#22c55e')})); }
+  if(id==='rain'){ P.drops=Array.from({length:90},()=>({x:R(),y0:R(),len:.06+R()*.1,sp:.8+R()*.9,wd:1+R()*1.6})); }
+  if(id==='speed'){ P.lines=Array.from({length:36},()=>({y:R(),x0:R(),len:.15+R()*.3,sp:.6+R()*.8,wd:1+R()*2})); }
+  if(id==='vortex'){ P.ps=Array.from({length:64},()=>({a:R()*TAU,r:.15+R()*.4,va:2+R()*3,vr:.3+R()*.5,s:2+R()*4,c:R()<.5?'139,92,246':'56,189,248'})); }
+  if(id==='lightning'){ P.bolts=Array.from({length:3},()=>{const pts=[[.5+ (R()-.5)*.3,0]]; let x=pts[0][0]; for(let i=1;i<8;i++){x+=(R()-.5)*.16; pts.push([x,i/7]);} return pts;}); }
+  return P;
+}
+function smokePuff(ctx,x,y,r,alpha){
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,`rgba(235,238,245,${.85*alpha})`); g.addColorStop(.6,`rgba(190,196,210,${.5*alpha})`); g.addColorStop(1,'rgba(160,166,180,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
+}
+const FXFN={
+  apparition(ctx,w,h,t,fx){
+    const a=(1-t);
+    ctx.save();
+    ctx.globalAlpha=a*.55; const s=1+t*.25;
+    ctx.drawImage(fx.snap,(w-w*s)/2,(h-h*s)/2-t*h*.18,w*s,h*s);
+    ctx.globalAlpha=a*.35; ctx.globalCompositeOperation='screen';
+    ctx.drawImage(fx.snap,(w-w*.7)/2-t*w*.12,(h-h*.7)/2+t*h*.08,w*.7,h*.7);
+    ctx.globalAlpha=a*.4;
+    for(let i=0;i<4;i++){ ctx.strokeStyle=`rgba(139,92,246,${.5*a})`; ctx.lineWidth=3; ctx.beginPath();
+      ctx.arc(w/2,h/2,h*.2+i*h*.07+t*h*.2,now2(i*1.6),now2(i*1.6)+2.2); ctx.stroke(); }
+    ctx.restore();
+  },
+  beam(ctx,w,h,t,fx){
+    const a=Math.sin(Math.min(1,t*1.1)*Math.PI);
+    const y=h*t*1.1-h*.05, bh=h*.16;
+    const g=ctx.createLinearGradient(0,y-bh,0,y+bh);
+    g.addColorStop(0,'rgba(56,189,248,0)'); g.addColorStop(.5,`rgba(186,230,253,${.9*a})`); g.addColorStop(1,'rgba(56,189,248,0)');
+    ctx.fillStyle=g; ctx.fillRect(0,y-bh,w,bh*2);
+    ctx.fillStyle=`rgba(255,255,255,${.75*a})`; ctx.fillRect(0,y-2.5,w,5);
+  },
+  blink(ctx,w,h,t,fx){
+    const k=Math.floor(t*4), ph=t*4-k;
+    const a=(1-ph)*.9;
+    ctx.save(); ctx.globalAlpha=a*.92; ctx.fillStyle='#04060a'; ctx.fillRect(0,0,w,h);
+    ctx.globalAlpha=a*.85; const s=1+ph*.08;
+    ctx.drawImage(fx.snap,(w-w*s)/2,(h-h*s)/2,w*s,h*s); ctx.restore();
+  },
+  crows(ctx,w,h,t,fx){
+    ctx.save();
+    for(const b of fx.parts.birds){
+      const x=(b.x+b.vx*t*1.6)*w, y=(b.y+b.vy*t)*h+h*.15*Math.sin(t*9+b.ph), s=b.s*Math.min(w,h)*.045;
+      ctx.globalAlpha=(1-t)*.95; ctx.strokeStyle='#0a0c10'; ctx.lineWidth=Math.max(2,s*.28); ctx.lineCap='round';
+      const fl=Math.sin(now2(b.ph)*7)*.7;
+      ctx.beginPath();
+      ctx.moveTo(x-s,y+s*fl); ctx.quadraticCurveTo(x-s*.4,y-s*.8,x,y);
+      ctx.quadraticCurveTo(x+s*.4,y-s*.8,x+s,y+s*fl); ctx.stroke();
+    }
+    ctx.restore();
+  },
+  flash(ctx,w,h,t,fx){
+    for(const p of [0.06,0.4,0.72]){
+      const a=Math.max(0,1-Math.abs(t-p)*11);
+      if(a>0){ ctx.fillStyle=`rgba(255,255,255,${.92*a})`; ctx.fillRect(0,0,w,h); }
+    }
+  },
+  leaves(ctx,w,h,t,fx){
+    ctx.save();
+    for(const l of fx.parts.leaves){
+      const x=(l.x+Math.sin(t*7+l.ph)*l.sw)*w, y=(l.y+l.vy*t)*h, s=l.s*Math.min(w,h)*.022;
+      ctx.globalAlpha=(1-t)*.95; ctx.translate(x,y); ctx.rotate(l.rs*t+l.ph);
+      ctx.fillStyle=l.c; ctx.beginPath(); ctx.ellipse(0,0,s,s*.45,0,0,TAU); ctx.fill();
+      ctx.setTransform(1,0,0,1,0,0);
+    }
+    ctx.restore();
+  },
+  lightning(ctx,w,h,t,fx){
+    const a=Math.pow(1-t,1.6);
+    ctx.save(); ctx.globalAlpha=a; ctx.lineCap='round'; ctx.lineJoin='round';
+    for(const pts of fx.parts.bolts){
+      ctx.shadowColor='#fde047'; ctx.shadowBlur=26;
+      ctx.strokeStyle='#fef9c3'; ctx.lineWidth=6;
+      ctx.beginPath(); pts.forEach(([px,py],i)=>i?ctx.lineTo(px*w,py*h):ctx.moveTo(px*w,py*h)); ctx.stroke();
+      ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2; ctx.stroke();
+    }
+    ctx.shadowBlur=0; ctx.fillStyle=`rgba(250,240,180,${.28*a})`; ctx.fillRect(0,0,w,h);
+    ctx.restore();
+  },
+  portal(ctx,w,h,t,fx){
+    const a=(1-t)*(t<.15?t/.15:1), r=Math.min(w,h)*(.12+t*.42), cx=w/2, cy=h/2;
+    ctx.save(); ctx.globalAlpha=a;
+    const g=ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r);
+    g.addColorStop(0,'#8b5cf6'); g.addColorStop(1,'#22d3ee');
+    ctx.strokeStyle=g; ctx.lineWidth=Math.max(6,r*.12); ctx.shadowColor='#8b5cf6'; ctx.shadowBlur=30;
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,TAU); ctx.stroke();
+    ctx.lineWidth=Math.max(2,r*.04);
+    for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(cx,cy,r*.72,i*2.1+now2(0)*2,i*2.1+now2(0)*2+1.5); ctx.stroke(); }
+    ctx.restore();
+  },
+  rain(ctx,w,h,t,fx){
+    ctx.save(); ctx.strokeStyle='rgba(186,230,253,.85)'; ctx.lineCap='round';
+    for(const d of fx.parts.drops){
+      const y=((d.y0+t*d.sp*1.4)%1.15-0.075)*h, x=d.x*w;
+      ctx.globalAlpha=(1-t)*.8; ctx.lineWidth=d.wd;
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-d.len*w*.06,y+d.len*h); ctx.stroke();
+    }
+    ctx.restore();
+  },
+  smoke(ctx,w,h,t,fx){ smokeBurst(ctx,w,h,t,fx,1); },
+  substitution(ctx,w,h,t,fx){
+    smokeBurst(ctx,w,h,t,fx,1.25);
+    if(t>.3){
+      const pop=Math.min(1,(t-.3)/.25), sc=Math.min(w,h)*.34*pop*(1+.06*Math.sin(now2(0)*6));
+      ctx.save(); ctx.globalAlpha=Math.min(1,(1-t)*1.6)*pop; ctx.font=`${sc}px serif`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=12;
+      ctx.fillText('🪵',w/2,h/2+sc*.12); ctx.restore();
+    }
+  },
+  speed(ctx,w,h,t,fx){
+    ctx.save();
+    for(const l of fx.parts.lines){
+      const x=((l.x0+t*l.sp)%1.3-0.15)*w, y=l.y*h;
+      ctx.globalAlpha=(1-t)*.8; ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=l.wd; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+l.len*w,y); ctx.stroke();
+    }
+    ctx.globalAlpha=(1-t)*.25; ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+    ctx.restore();
+  },
+  vortex(ctx,w,h,t,fx){
+    ctx.save(); ctx.globalAlpha=(1-t);
+    const cx=w/2, cy=h/2, mr=Math.min(w,h)*.5;
+    for(const p of fx.parts.ps){
+      const ang=p.a+t*p.va, r=p.r*mr*(1-t*.55);
+      const x=cx+Math.cos(ang)*r, y=cy+Math.sin(ang)*r*.7;
+      ctx.fillStyle=`rgba(${p.c},${.9*(1-t)})`;
+      ctx.shadowColor=`rgba(${p.c},.9)`; ctx.shadowBlur=8;
+      ctx.beginPath(); ctx.arc(x,y,p.s,0,TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+};
+function smokeBurst(ctx,w,h,t,fx,dens){
+  const cx=w/2, cy=h*.55, mr=Math.min(w,h);
+  for(const p of fx.parts.puffs){
+    const r=(p.g*.2+p.s*(.5+t*dens))*mr*.9;
+    const x=cx+Math.cos(p.a)*(t*.9*p.g+.06)*mr*.9;
+    const y=cy+Math.sin(p.a)*(t*.9*p.g+.06)*mr*.55-t*.22*mr*p.g;
+    smokePuff(ctx,x,y,r,(1-t)*.9);
+  }
+}
+function now2(i){ return performance.now()/1000+i; }
+
+/* ================= capture ================= */
+const ts=()=>new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+function dl(url,name){ const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),500); }
+function snapshot(){
+  if(!camOn){ toast('Start the camera first','warn'); return; }
+  out.toBlob(b=>{ if(!b){ toast('Snapshot failed','err'); return; } dl(URL.createObjectURL(b),`kagevision-${ts()}.png`); toast('Snapshot saved','ok'); },'image/png');
+}
+let recActive=false, recorder=null, chunks=[], recTimer=null, recT0=0;
+function startRec(){
+  if(!camOn){ toast('Start the camera first','warn'); return; }
+  if(!('MediaRecorder' in window)||!out.captureStream){ toast('Clip recording is not supported in this browser — snapshots still work','err',5000); return; }
+  const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  try{ recorder=new MediaRecorder(out.captureStream(30),mime?{mimeType:mime}:undefined); }
+  catch(e){ toast('Recorder failed to start','err'); return; }
+  chunks=[];
+  recorder.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  recorder.onstop=()=>{
+    const type=recorder.mimeType||'video/webm';
+    const b=new Blob(chunks,{type}); dl(URL.createObjectURL(b),`kagevision-${ts()}.${type.includes('mp4')?'mp4':'webm'}`);
+    toast('Clip saved','ok');
+  };
+  recorder.start(250); recActive=true; recT0=Date.now();
+  $('#btnRec').classList.add('on'); setChip('rec','live','REC 0:00');
+  recTimer=setInterval(()=>{ const s=Math.floor((Date.now()-recT0)/1000); setChip('rec','live',`REC ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`); },500);
+}
+function stopRec(){ if(!recActive) return; try{recorder.stop();}catch(e){} recActive=false; clearInterval(recTimer); $('#btnRec').classList.remove('on'); setChip('rec','','REC'); }
+$('#btnSnap').addEventListener('click',snapshot);
+$('#btnRec').addEventListener('click',()=>recActive?stopRec():startRec());
+$('#btnTeleport').addEventListener('click',triggerTeleport);
+addEventListener('keydown',e=>{
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const k=e.key.toLowerCase();
+  if(k==='t') triggerTeleport();
+  else if(k==='s') snapshot();
+  else if(k==='r'){ recActive?stopRec():startRec(); }
+  else if(k==='m'){ state.mirror=!state.mirror; $('#swMirror').checked=state.mirror; save(); }
+  else if(k==='f') $('#btnFull').click();
+});
+
+/* ================= init ================= */
+$('#blurAmt').value=state.blur; $('#blurVal').textContent=state.blur;
+applyBg(state.bg);
+toast('KageVision Web ready — enable the camera to begin','ok',2600);
+</script>
+</body>
+</html>
+
