@@ -1,50 +1,60 @@
-# KageVision / Facecam
+# KageVision — Jutsu Cam 🥷
 
-**KageVision** is an AI anime virtual camera. This repository contains two versions:
+**Vanish from Google Meet like a ninja.** Flash a jutsu — smoke, lightning, crows, a substitution log — and you're **gone**: the meeting sees a frozen empty room. Flash a two-hand seal and you're back.
+
+Two versions live in this repo:
 
 | Version | Where | What it is |
 |---|---|---|
-| 🌐 **Web app** | `main` branch → `index.html` | Runs in any browser — Windows, macOS, Linux, Android, iOS. **This is what Vercel serves.** |
-| 🖥️ **Desktop app** | [`desktop-app` branch](https://github.com/arpitnayan123-bot/Facecam/archive/refs/heads/desktop-app.zip) | Original Windows WPF app (.NET 10) with true virtual-camera output via DirectShow Softcam |
+| 🌐 **Jutsu Cam web app** | `main` → `index.html` | Runs in any browser — Windows, macOS, Android, iOS. **This is what Vercel serves.** |
+| 🖥️ **Desktop app** | [`desktop-app` branch](https://github.com/arpitnayan123-bot/Facecam/archive/refs/heads/desktop-app.zip) | Original Windows WPF app (.NET 10) with native DirectShow virtual camera |
 
-## 🌐 Web app (this branch)
+## The vanish, exactly
 
-A single self-contained `index.html` — no build step, no framework, no backend. Deploy it anywhere static (Vercel, Netlify, GitHub Pages) and it just works.
+1. **Visible** — the meeting sees your normal camera.
+2. **VANISH** (button, `V`, or an open palm held 0.25s) — your jutsu plays over you while you fade out. When the smoke clears, the meeting sees a **frozen empty room** — your AI-captured clean background. You are not in it.
+3. **RETURN** (button, `B`, or a two-hand seal) — the jutsu plays in reverse and you're back.
 
-### Features
-- **AI person matting** — MediaPipe Selfie Segmentation keeps you in frame and replaces the background: black, blurred, studio / neon / sunset gradients, or your own image
-- **13 anime teleport effects** — Apparition, Beam, Blink, Crows, Flash, Leaves, Lightning, Portal, Rain, Smoke Burst, Speed, Substitution (yes, with the log 🪵), Vortex
-- **Ninja hand-sign trigger** — MediaPipe Hand Landmarker detects an open palm or two-hand seal; hold it ~0.2s and the jutsu fires (with a charge ring + cooldown)
-- **Snapshot & clip recording** — PNG snapshots and WebM/MP4 clips, downloaded instantly
-- **Responsive UI** — desktop sidebar layout, mobile stacked layout
-- **100% private** — every frame is processed on-device; nothing is ever uploaded
+All of it happens on-device. Frames never leave the browser.
 
-### Use it
-1. Open the deployed site (HTTPS is required for camera access — Vercel provides it).
-2. Click **Enable Camera**.
-3. Pick a background, a teleport style, and trigger with the ⚡ button, the `T` key, or a ninja sign.
+## All 13 jutsu — wired to both vanish and return
 
-Shortcuts: `T` teleport · `S` snapshot · `R` record · `M` mirror · `F` fullscreen.
+Smoke Burst 💨 · Substitution 🪵 (leaves the log while you're gone) · Lightning ⚡ · Apparition 👻 · Crows 🐦 · Leaves 🍃 · Portal 🌀 · Vortex 🌪️ · Beam 🔆 · Speed 🚄 · Blink 🌓 · Flash 🌟 · Rain 🌧️
 
-### Use it as a webcam in Zoom / Meet / Teams
-Browsers can't register a system virtual camera, so route the page through OBS:
-1. OBS → Sources → **+** → **Browser** → paste the site URL.
-2. **Start Virtual Camera** in OBS.
-3. Select **OBS Virtual Camera** in your meeting app.
+## Jutsu timing
 
-### AI models
-Loaded once from Google's CDN, then executed fully in-browser via WebAssembly/WebGPU:
-- `selfie_segmenter.tflite` (background matting)
-- `hand_landmarker.task` (21-point hand tracking)
+- **Vanish animation** 0.4–3.0s and **Return animation** 0.4–3.0s sliders
+- **Speed presets**: Snappy (Naruto-fast) · Cinematic (anime episode) · Dramatic (boss fight)
+- **Auto-return** (optional): reappear automatically after 2–30s hidden; off by default to stay gone until you choose
 
-## 🖥️ Desktop app (`desktop-app` branch)
+## The empty room
 
-The original Windows build with true virtual-camera output:
+The app quietly learns your background while you're visible (AI person mask). For a perfect vanish: step out of frame → **Recapture empty room (3s)** → step back in. Other hidden backdrops: Black, Frozen blur, Studio, Neon, Sunset, or a custom image.
+
+## Using it in Google Meet
+
+Browsers can't register a system camera, so route the page through OBS (2 minutes, once):
+
+1. Open the site, enable the camera, capture your empty room.
+2. OBS → Sources → **+** → **Browser** → paste the site URL → OK.
+3. OBS → **Start Virtual Camera**.
+4. Google Meet → Settings → Video → camera = **OBS Virtual Camera**. Now vanish live.
+
+On phones: record the vanish as a clip (⏺) and share it. Shortcuts: `V` vanish · `B` return · `S` snapshot · `R` record · `M` mirror · `F` fullscreen.
+
+## Tech
+
+- Single self-contained `index.html` — no build step, no backend, works on any static host
+- MediaPipe Tasks Vision (Selfie Segmentation + Hand Landmarker) running fully in-browser via WASM/WebGPU — loaded once from Google's CDN
+- Canvas compositing pipeline: frozen clean-plate backdrop → masked person → effect layer
+- Front camera only; all settings persisted locally
+
+## Desktop app (`desktop-app` branch)
 
 1. [Download the zip](https://github.com/arpitnayan123-bot/Facecam/archive/refs/heads/desktop-app.zip) and unzip somewhere permanent.
-2. Run `1-Setup-VirtualCamera.bat` as Administrator (registers the DirectShow Softcam + firewall rules).
-3. Open `KageVision.exe`, unlock with your device ID + access code, and select **DirectShow Softcam** in Zoom / Teams / Discord / OBS.
+2. Run `1-Setup-VirtualCamera.bat` as Administrator.
+3. Open `KageVision.exe`, unlock with your device ID + access code, select **DirectShow Softcam** in your meeting app — native virtual camera, no OBS needed.
 
-## Deployment
+## Deploy
 
-Any static host works — for Vercel just connect the repo; `main` has no build step and serves `index.html` directly.
+Any static host. Vercel: connect the repo — `main` has no build step and serves `index.html` directly.

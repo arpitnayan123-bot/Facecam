@@ -3,191 +3,225 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KageVision Web — AI Anime Camera</title>
-<meta name="description" content="KageVision in your browser: AI background removal, anime teleport effects and ninja hand-sign triggers. Works on Windows, Mac and Android. All AI runs locally.">
-<meta name="theme-color" content="#0a0d14">
+<title>KageVision — Jutsu Cam for Google Meet</title>
+<meta name="description" content="Vanish from Google Meet like a ninja. Flash a jutsu, you disappear — the meeting sees a frozen empty room. Then return. AI runs 100% on-device.">
+<meta name="theme-color" content="#07090d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">📷</text></svg>'>
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🥷</text></svg>'>
 <style>
 :root{
-  --bg:#0a0d14; --bg2:#0e1320; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.08);
-  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
-  --txt:#e8ecf4; --dim:#9aa4b8; --faint:#67718a;
-  --acc1:#8b5cf6; --acc2:#38bdf8; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
-  --grad:linear-gradient(135deg,#8b5cf6,#38bdf8);
-  --r:16px; --rs:12px;
+  --bg:#07090d; --bg2:#0b0f16; --panel:rgba(148,163,184,.055); --panel2:rgba(148,163,184,.11);
+  --line:rgba(148,163,184,.14); --line2:rgba(148,163,184,.28);
+  --txt:#eef2f8; --dim:#96a0b5; --faint:#5d6880;
+  --amber:#f59e0b; --orange:#f97316; --teal:#2dd4bf; --red:#f87171;
+  --gAmber:linear-gradient(135deg,#f59e0b,#f97316);
+  --gTeal:linear-gradient(135deg,#14b8a6,#2dd4bf);
+  --r:18px; --rs:13px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{
-  background:var(--bg); color:var(--txt);
-  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  font-size:15px; line-height:1.5; min-height:100vh;
-}
+body{background:var(--bg); color:var(--txt); min-height:100vh; line-height:1.5; font-size:15px;
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 body::before{content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
   background:
-    radial-gradient(600px 380px at 12% -8%, rgba(139,92,246,.16), transparent 65%),
-    radial-gradient(700px 420px at 88% 4%, rgba(56,189,248,.13), transparent 65%);
-}
-a{color:var(--acc2); text-decoration:none} a:hover{text-decoration:underline}
+    radial-gradient(700px 420px at 15% -10%, rgba(245,158,11,.10), transparent 62%),
+    radial-gradient(800px 460px at 90% 0%, rgba(45,212,191,.08), transparent 62%),
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(148,163,184,.03) 31px 32px),
+    repeating-linear-gradient(90deg, transparent 0 31px, rgba(148,163,184,.03) 31px 32px)}
+a{color:var(--teal); text-decoration:none} a:hover{text-decoration:underline}
 button{font:inherit; color:inherit; cursor:pointer; border:none; background:none}
-select,input[type=file]{font:inherit}
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(148,163,184,.2);border-radius:8px}
 ::-webkit-scrollbar-track{background:transparent}
 
 /* ---------- top bar ---------- */
-.topbar{position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:12px;
-  padding:10px clamp(12px,3vw,22px); background:rgba(10,13,20,.72); backdrop-filter:blur(14px);
+.topbar{position:sticky; top:0; z-index:60; display:flex; align-items:center; gap:12px;
+  padding:10px clamp(12px,3vw,24px); background:rgba(7,9,13,.78); backdrop-filter:blur(14px);
   border-bottom:1px solid var(--line)}
 .brand{display:flex; align-items:center; gap:11px; min-width:0}
-.logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:20px;
-  background:var(--grad); box-shadow:0 4px 18px rgba(139,92,246,.45); flex:none}
-.brand b{font-size:clamp(15px,2.4vw,17px); letter-spacing:.2px; white-space:nowrap;
-  background:linear-gradient(90deg,#fff,#c9d4ff); -webkit-background-clip:text; background-clip:text; color:transparent}
-.badge{font-size:10px; font-weight:700; letter-spacing:1.5px; color:#cdd6ff;
-  background:rgba(139,92,246,.18); border:1px solid rgba(139,92,246,.45); padding:2px 7px; border-radius:99px; flex:none}
+.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+  background:var(--gAmber); box-shadow:0 4px 18px rgba(245,158,11,.4); flex:none}
+.brand .name{font-weight:800; letter-spacing:2.5px; font-size:15px; white-space:nowrap}
+.brand .name span{color:var(--amber)}
+.brand .tag{font-size:10px; letter-spacing:1.8px; color:var(--dim); text-transform:uppercase; white-space:nowrap}
 .topbar .sp{flex:1}
-.iconbtn{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:17px;
+.statuspill{display:flex; align-items:center; gap:9px; padding:8px 16px; border-radius:99px;
+  font-size:12.5px; font-weight:700; letter-spacing:1.2px; border:1px solid var(--line);
+  background:var(--panel); color:var(--dim); white-space:nowrap}
+.statuspill .dot{width:9px;height:9px;border-radius:50%;background:var(--teal); box-shadow:0 0 10px var(--teal)}
+.statuspill.hidden{color:var(--amber); border-color:rgba(245,158,11,.5)}
+.statuspill.hidden .dot{background:var(--amber); box-shadow:0 0 12px var(--amber); animation:pulse 1.1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.iconbtn{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:16px;
   background:var(--panel); border:1px solid var(--line); transition:.15s}
 .iconbtn:hover{background:var(--panel2); border-color:var(--line2)}
+.iconbtn.rec.on{border-color:var(--red); color:var(--red); background:rgba(248,113,113,.12)}
 
 /* ---------- layout ---------- */
-.layout{display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:18px;
-  max-width:1500px; margin:0 auto; padding:16px clamp(12px,3vw,22px) 26px}
+.layout{display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:18px;
+  max-width:1480px; margin:0 auto; padding:18px clamp(12px,3vw,24px) 30px}
+.stage-col,.side{min-width:0}
 @media (max-width:960px){ .layout{grid-template-columns:1fr} }
 
 /* ---------- stage ---------- */
-.stage{position:relative; border-radius:var(--r); overflow:hidden; background:#000;
+.stage{position:relative; border-radius:var(--r); overflow:hidden; background:#04060a;
   border:1px solid var(--line); aspect-ratio:16/9; max-width:100%;
-  display:flex; align-items:center; justify-content:center}
-.stage-col,.side{min-width:0}
-@supports not (aspect-ratio:1){ .stage{height:62vw; max-height:600px} }
-#output{width:100%; height:100%; object-fit:contain; display:block; background:#05070b}
+  display:flex; align-items:center; justify-content:center; transition:border-color .4s, box-shadow .4s}
+.stage.hiddenphase{border-color:rgba(245,158,11,.55); box-shadow:0 0 42px rgba(245,158,11,.14)}
+#output{width:100%;height:100%;object-fit:contain;display:block;background:#04060a}
 #cam{display:none}
 .hero{position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center;
-  justify-content:center; gap:14px; text-align:center; padding:20px;
-  background:radial-gradient(500px 300px at 50% 30%, rgba(139,92,246,.14), transparent 70%), rgba(8,10,16,.82);
-  backdrop-filter:blur(6px); transition:opacity .35s}
+  justify-content:center; gap:13px; text-align:center; padding:20px;
+  background:radial-gradient(560px 320px at 50% 28%, rgba(245,158,11,.13), transparent 70%), rgba(5,7,11,.84);
+  backdrop-filter:blur(7px); transition:opacity .4s}
 .hero.off{opacity:0; pointer-events:none}
-.hero .big{font-size:clamp(38px,9vw,56px); line-height:1; filter:drop-shadow(0 6px 22px rgba(139,92,246,.5))}
-.hero h1{margin:0; font-size:clamp(19px,4.5vw,30px); letter-spacing:.2px}
-.hero p{margin:0; color:var(--dim); font-size:clamp(13px,2.6vw,15px); max-width:520px}
-.featchips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:560px}
-.featchips span{font-size:12px; color:#cfd8ea; background:var(--panel); border:1px solid var(--line);
-  padding:5px 11px; border-radius:99px}
-.stagechips{position:absolute; top:12px; left:12px; right:12px; z-index:4; display:flex; gap:8px; flex-wrap:wrap; pointer-events:none}
-.chip{display:inline-flex; align-items:center; gap:7px; font-size:12px; color:#dfe6f3;
-  background:rgba(5,8,14,.62); border:1px solid var(--line); padding:5px 11px; border-radius:99px; backdrop-filter:blur(8px)}
-.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--faint); flex:none}
-.chip.ok .dot{background:var(--ok); box-shadow:0 0 8px var(--ok)}
-.chip.bad .dot{background:var(--bad)}
-.chip.warn .dot{background:var(--warn)}
-.chip.live .dot{background:var(--bad); box-shadow:0 0 8px var(--bad); animation:blink 1s infinite}
-@keyframes blink{50%{opacity:.35}}
-.stagebar{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:6;
-  display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:99px;
-  background:rgba(5,8,14,.62); border:1px solid var(--line); backdrop-filter:blur(10px)}
-.sbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:17px;
-  background:var(--panel); border:1px solid var(--line); transition:.15s; position:relative}
-.sbtn:hover{background:var(--panel2)}
-.sbtn.on{border-color:var(--bad); box-shadow:0 0 0 3px rgba(248,113,113,.18)}
-.sbtn.rec.on{background:rgba(248,113,113,.2)}
-#btnTeleport{width:54px;height:54px;font-size:22px;background:var(--grad);
-  border:none; box-shadow:0 4px 20px rgba(139,92,246,.5)}
-#btnTeleport:disabled{filter:grayscale(1) brightness(.6); cursor:not-allowed}
-#chargeRing{position:absolute; inset:-6px; pointer-events:none; transform:rotate(-90deg)}
-#chargeRing circle{fill:none; stroke:#fbbf24; stroke-width:3.5; stroke-linecap:round;
-  stroke-dasharray:188.5; stroke-dashoffset:188.5; transition:stroke-dashoffset .06s linear;
-  filter:drop-shadow(0 0 6px rgba(251,191,36,.8))}
+.hero .big{font-size:clamp(40px,9vw,58px); line-height:1; filter:drop-shadow(0 8px 26px rgba(245,158,11,.45))}
+.hero h1{margin:0; font-size:clamp(20px,4.6vw,31px); letter-spacing:.4px}
+.hero h1 b{color:var(--amber)}
+.hero p{margin:0; color:var(--dim); font-size:clamp(13px,2.6vw,15.5px); max-width:540px}
+.steps{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:600px}
+.steps span{font-size:12.5px; color:#d9e0ec; background:var(--panel); border:1px solid var(--line);
+  padding:6px 12px; border-radius:99px}
+.steps b{color:var(--amber)}
+.errbox{display:none; font-size:13.5px; color:#fca5a5; background:rgba(248,113,113,.1);
+  border:1px solid rgba(248,113,113,.35); border-radius:12px; padding:11px 15px; max-width:540px}
+.errbox.show{display:block}
 
-/* ---------- side panel ---------- */
+/* control dock */
+.dock{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:6;
+  display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:99px;
+  background:rgba(5,7,11,.66); border:1px solid var(--line); backdrop-filter:blur(12px)}
+.sbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:16px;
+  background:var(--panel); border:1px solid var(--line); transition:.15s}
+.sbtn:hover{background:var(--panel2)}
+.sbtn.rec.on{color:var(--red); border-color:var(--red); background:rgba(248,113,113,.14)}
+.jbtn{display:flex; align-items:center; gap:10px; padding:12px 22px; border-radius:99px;
+  font-weight:800; font-size:14.5px; letter-spacing:1.5px; color:#1a0f00; transition:.2s; position:relative}
+.jbtn .em{font-size:20px}
+.jbtn.vanish{background:var(--gAmber); box-shadow:0 4px 22px rgba(245,158,11,.45)}
+.jbtn.return{background:var(--gTeal); box-shadow:0 4px 22px rgba(45,212,191,.4); color:#00201b}
+.jbtn:hover{filter:brightness(1.12)}
+.jbtn:disabled{filter:grayscale(.9) brightness(.5); cursor:not-allowed; box-shadow:none}
+.dock.charging .jbtn.vanish{animation:chargePulse .5s infinite}
+@keyframes chargePulse{50%{filter:brightness(1.35)}}
+#chargeRing{position:absolute; inset:-7px; pointer-events:none; transform:rotate(-90deg)}
+#chargeRing circle{fill:none; stroke:var(--amber); stroke-width:3.5; stroke-linecap:round;
+  stroke-dasharray:220; stroke-dashoffset:220; filter:drop-shadow(0 0 6px rgba(245,158,11,.9))}
+.jwrap{position:relative}
+
+/* hidden banner */
+#hiddenBanner{position:absolute; top:14px; left:50%; transform:translateX(-50%); z-index:6;
+  display:none; align-items:center; gap:9px; padding:9px 18px; border-radius:99px;
+  background:rgba(7,9,13,.8); border:1px solid rgba(245,158,11,.55); backdrop-filter:blur(10px);
+  color:var(--amber); font-weight:700; font-size:13px; letter-spacing:1.2px}
+#hiddenBanner.show{display:flex; animation:tin .3s ease}
+
+/* ---------- side drawer ---------- */
 .side{background:var(--panel); border:1px solid var(--line); border-radius:var(--r);
   backdrop-filter:blur(12px); overflow:hidden; align-self:start}
-.tabs{display:flex; gap:4px; padding:8px; border-bottom:1px solid var(--line); overflow-x:auto}
-.tab{flex:0 0 auto; padding:9px 11px; border-radius:10px; font-size:13px; color:var(--dim);
-  text-align:center; transition:.15s; white-space:nowrap}
+.tabs{display:flex; gap:4px; padding:8px; border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto; padding:9px 12px; border-radius:10px; font-size:12.5px; color:var(--dim);
+  text-align:center; transition:.15s; white-space:nowrap; letter-spacing:.4px}
 .tab:hover{color:var(--txt); background:var(--panel2)}
-.tab.on{color:#fff; background:rgba(139,92,246,.22); font-weight:600;
-  box-shadow:inset 0 -2px 0 var(--acc1)}
-.panel{display:none; padding:16px; overflow-y:auto; max-height:min(74vh,760px)}
+.tab.on{color:#ffd9a3; background:rgba(245,158,11,.16); font-weight:700; box-shadow:inset 0 -2px 0 var(--amber)}
+.panel{display:none; padding:16px; overflow-y:auto; max-height:min(72vh,720px)}
 .panel.on{display:block}
-.panel h3{margin:2px 0 10px; font-size:11px; letter-spacing:1.6px; text-transform:uppercase; color:var(--faint)}
+.panel h3{margin:2px 0 10px; font-size:11px; letter-spacing:1.8px; text-transform:uppercase; color:var(--faint)}
 .panel .sub{font-size:13px; color:var(--dim); margin:0 0 12px}
-.optgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(102px,1fr)); gap:8px}
-.opt{padding:10px 6px; border-radius:var(--rs); background:var(--panel); border:1px solid var(--line);
-  display:flex; flex-direction:column; align-items:center; gap:5px; transition:.15s; text-align:center}
-.opt .ic{font-size:20px; line-height:1}
-.opt .nm{font-size:12px; color:#d5dceb}
-.opt:hover{border-color:var(--line2)}
-.opt.on{border-color:rgba(139,92,246,.65); background:rgba(139,92,246,.14);
-  box-shadow:0 0 0 1px rgba(139,92,246,.35), 0 4px 14px rgba(139,92,246,.12)}
-.opt.dis{opacity:.45; cursor:not-allowed}
-.row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0}
-.row + .row{border-top:1px solid var(--line)}
-.row .lbl{font-size:13.5px} .row .lbl small{display:block; color:var(--faint); font-size:11.5px}
-/* switch */
+.jgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:8px}
+.jtile{padding:11px 6px; border-radius:var(--rs); background:var(--panel); border:1px solid var(--line);
+  display:flex; flex-direction:column; align-items:center; gap:5px; transition:.15s; text-align:center; position:relative}
+.jtile .ic{font-size:21px; line-height:1}
+.jtile .nm{font-size:12px; color:#d5dceb}
+.jtile:hover{border-color:var(--line2)}
+.jtile.on{border-color:rgba(245,158,11,.7); background:rgba(245,158,11,.12);
+  box-shadow:0 0 0 1px rgba(245,158,11,.4), 0 4px 16px rgba(245,158,11,.12)}
+.presets{display:flex; gap:8px; margin:12px 0 4px; flex-wrap:wrap}
+.preset{flex:1; min-width:90px; padding:9px 8px; border-radius:10px; background:var(--panel);
+  border:1px solid var(--line); font-size:12px; color:var(--dim); text-align:center; transition:.15s}
+.preset b{display:block; color:var(--txt); font-size:12.5px; letter-spacing:.5px}
+.preset.on{border-color:rgba(245,158,11,.6); background:rgba(245,158,11,.1); color:var(--amber)}
+.row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row .lbl{font-size:13.5px}
+.row .lbl small{display:block; color:var(--faint); font-size:11.5px}
 .sw{position:relative; width:44px; height:25px; flex:none}
 .sw input{opacity:0; width:0; height:0; position:absolute}
-.sw i{position:absolute; inset:0; border-radius:99px; background:rgba(255,255,255,.14); transition:.18s}
+.sw i{position:absolute; inset:0; border-radius:99px; background:rgba(148,163,184,.18); transition:.18s}
 .sw i::after{content:""; position:absolute; top:3px; left:3px; width:19px; height:19px; border-radius:50%;
   background:#fff; transition:.18s; box-shadow:0 1px 4px rgba(0,0,0,.4)}
-.sw input:checked + i{background:var(--acc1)}
+.sw input:checked + i{background:var(--amber)}
 .sw input:checked + i::after{transform:translateX(19px)}
+.sliderlbl{display:flex; justify-content:space-between; font-size:12px; color:var(--faint); margin:10px 0 2px}
+.sliderlbl b{color:var(--amber); font-variant-numeric:tabular-nums}
+input[type=range]{width:100%; accent-color:var(--amber); height:26px; margin:0}
 select.field,input.field{width:100%; background:var(--bg2); color:var(--txt); border:1px solid var(--line2);
   border-radius:10px; padding:9px 11px; font-size:13.5px; outline:none}
-select.field:focus{border-color:var(--acc1)}
-input[type=range]{width:100%; accent-color:var(--acc1); height:26px}
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 16px;
-  border-radius:11px; font-size:14px; font-weight:600; background:var(--panel2);
+  border-radius:11px; font-size:14px; font-weight:700; background:var(--panel2);
   border:1px solid var(--line2); transition:.15s}
-.btn:hover{background:rgba(255,255,255,.12)}
-.btn.primary{background:var(--grad); border:none; color:#fff; box-shadow:0 4px 18px rgba(139,92,246,.4)}
-.btn.primary:hover{filter:brightness(1.1)}
+.btn:hover{background:rgba(148,163,184,.18)}
+.btn.amber{background:var(--gAmber); border:none; color:#1a0f00}
+.btn.amber:hover{filter:brightness(1.1)}
 .btn.wide{width:100%}
 .btn:disabled{opacity:.45; cursor:not-allowed}
-.hint{font-size:12.5px; color:var(--faint); margin:8px 0 0}
-.note{font-size:12.5px; color:var(--dim); background:rgba(56,189,248,.08); border:1px solid rgba(56,189,248,.22);
+.note{font-size:12.5px; color:var(--dim); background:rgba(45,212,191,.07); border:1px solid rgba(45,212,191,.22);
   border-radius:10px; padding:10px 12px; margin:10px 0}
-.note.warn{background:rgba(251,191,36,.08); border-color:rgba(251,191,36,.25)}
-.stylegrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(106px,1fr)); gap:8px}
+.note.amber{background:rgba(245,158,11,.07); border-color:rgba(245,158,11,.25)}
+.err{display:none; font-size:12.5px; color:#fca5a5; background:rgba(248,113,113,.09);
+  border:1px solid rgba(248,113,113,.3); border-radius:10px; padding:10px 12px; margin:10px 0}
+.err.show{display:block}
 .kbd{display:inline-block; padding:1px 7px; border-radius:6px; background:var(--panel2);
   border:1px solid var(--line2); border-bottom-width:2px; font-size:12px; font-family:ui-monospace,monospace}
 .oklist{list-style:none; padding:0; margin:8px 0 0}
 .oklist li{padding:4px 0; font-size:13px; color:var(--dim)}
-.oklist li::before{content:"✓ "; color:var(--ok); font-weight:700}
-.err{font-size:13px; color:#fca5a5; background:rgba(248,113,113,.09); border:1px solid rgba(248,113,113,.3);
-  border-radius:10px; padding:10px 12px; margin:10px 0; display:none}
-.err.show{display:block}
+.oklist li::before{content:"✓ "; color:var(--teal); font-weight:700}
+.oklist li b{color:var(--txt)}
+.numstep{display:flex; gap:10px; margin:8px 0; font-size:13px; color:var(--dim)}
+.numstep .n{flex:none; width:22px; height:22px; border-radius:50%; background:rgba(245,158,11,.15);
+  color:var(--amber); font-weight:800; font-size:12px; display:grid; place-items:center}
+.covbar{height:6px; border-radius:99px; background:rgba(148,163,184,.15); overflow:hidden; margin-top:8px}
+.covbar i{display:block; height:100%; width:0%; background:var(--gTeal); transition:width .4s; border-radius:99px}
 
-/* ---------- toasts / loading ---------- */
+/* ---------- toasts / loading / footer ---------- */
 #toaster{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:100;
   display:flex; flex-direction:column; gap:8px; align-items:center; width:min(92vw,480px); pointer-events:none}
-.toast{width:100%; background:rgba(14,19,32,.94); border:1px solid var(--line2); border-left:3px solid var(--acc2);
-  border-radius:11px; padding:10px 14px; font-size:13.5px; box-shadow:0 10px 30px rgba(0,0,0,.5);
-  animation:tin .25s ease}
-.toast.err{border-left-color:var(--bad)} .toast.ok{border-left-color:var(--ok)} .toast.warn{border-left-color:var(--warn)}
+.toast{width:100%; background:rgba(11,15,22,.95); border:1px solid var(--line2); border-left:3px solid var(--teal);
+  border-radius:11px; padding:10px 14px; font-size:13.5px; box-shadow:0 10px 30px rgba(0,0,0,.5); animation:tin .25s ease}
+.toast.err{border-left-color:var(--red)} .toast.ok{border-left-color:var(--teal)} .toast.warn{border-left-color:var(--amber)}
 @keyframes tin{from{opacity:0; transform:translateY(10px)}}
 #loading{position:fixed; inset:0; z-index:120; display:none; flex-direction:column; gap:16px;
-  align-items:center; justify-content:center; background:rgba(6,8,13,.8); backdrop-filter:blur(6px)}
+  align-items:center; justify-content:center; background:rgba(4,6,10,.82); backdrop-filter:blur(6px)}
 #loading.show{display:flex}
-.spin{width:46px; height:46px; border-radius:50%; border:4px solid rgba(255,255,255,.12);
-  border-top-color:var(--acc1); animation:sp 1s linear infinite}
+.spin{width:46px;height:46px;border-radius:50%;border:4px solid rgba(148,163,184,.15);
+  border-top-color:var(--amber); animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 #loadingTxt{color:var(--dim); font-size:14px}
-footer{max-width:1500px; margin:0 auto; padding:0 22px 30px; color:var(--faint); font-size:12.5px; text-align:center}
+footer{max-width:1480px; margin:0 auto; padding:0 24px 30px; color:var(--faint); font-size:12.5px; text-align:center}
+@media (max-width:640px){
+  .dock{gap:6px; padding:7px 9px}
+  .sbtn{width:36px; height:36px; font-size:14px}
+  .jbtn{padding:10px 13px; font-size:12.5px; letter-spacing:.8px; gap:7px}
+  .jbtn .em{font-size:17px}
+  .brand .tag{display:none}
+  .statuspill{padding:6px 10px; font-size:11px; letter-spacing:.6px}
+}
 </style>
 </head>
 <body>
-<div id="app">
 <header class="topbar">
   <div class="brand">
-    <div class="logo">📷</div>
-    <b>KageVision</b><span class="badge">WEB</span>
+    <div class="logo">🥷</div>
+    <div>
+      <div class="name">KAGE<span>VISION</span></div>
+      <div class="tag">Jutsu Cam · Vanish in meetings</div>
+    </div>
   </div>
   <div class="sp"></div>
-  <a class="iconbtn" href="https://github.com/arpitnayan123-bot/Facecam" target="_blank" rel="noopener" title="GitHub repo" aria-label="GitHub repo">⭐</a>
+  <div class="statuspill" id="statusPill"><i class="dot"></i><span id="statusTxt">CAMERA OFF</span></div>
+  <a class="iconbtn" href="https://github.com/arpitnayan123-bot/Facecam" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">⭐</a>
   <button class="iconbtn" id="btnFull" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
 </header>
 
@@ -199,173 +233,164 @@ footer{max-width:1500px; margin:0 auto; padding:0 22px 30px; color:var(--faint);
 
       <div class="hero" id="hero">
         <div class="big">🥷</div>
-        <h1>KageVision Web</h1>
-        <p>AI background removal, 13 anime teleport effects and ninja hand-sign triggers — all running locally in your browser.</p>
-        <div class="featchips">
-          <span>🧠 Person matting</span><span>⚡ Teleport FX</span><span>✋ Gesture trigger</span>
-          <span>📸 Snapshot</span><span>⏺ Clip recording</span><span>🔒 Private: nothing uploaded</span>
+        <h1>Vanish from <b>Google Meet</b> like a ninja</h1>
+        <p>Flash a jutsu — smoke, lightning, crows — and you're gone. The meeting sees a frozen empty room. Flash another seal and you're back.</p>
+        <div class="steps">
+          <span><b>1</b> Enable camera</span>
+          <span><b>2</b> Capture your empty room</span>
+          <span><b>3</b> Vanish in the meeting</span>
         </div>
-        <button class="btn primary" id="btnStart">🎥&nbsp; Enable Camera</button>
-        <div class="hint" id="heroHint">Camera permission required · works best in Chrome / Edge / Safari</div>
-        <div class="err" id="heroErr"></div>
+        <button class="btn amber" id="btnStart" style="padding:13px 26px;font-size:15px">🎥&nbsp; Enable Camera</button>
+        <div class="errbox" id="heroErr"></div>
       </div>
 
-      <div class="stagechips">
-        <span class="chip" id="chipCam"><i class="dot"></i><span id="chipCamTxt">Camera off</span></span>
-        <span class="chip" id="chipGesture"><i class="dot"></i><span id="chipGestureTxt">Gestures: OFF</span></span>
-        <span class="chip" id="chipRec"><i class="dot"></i><span id="chipRecTxt">REC</span></span>
-      </div>
+      <div id="hiddenBanner">🕶️ YOU ARE HIDDEN — THE MEETING SEES AN EMPTY ROOM</div>
 
-      <div class="stagebar">
-        <button class="sbtn" id="btnStop" title="Stop camera" aria-label="Stop camera">⏹</button>
-        <button class="sbtn" id="btnFlip" title="Flip camera (mobile)" aria-label="Flip camera">🔄</button>
+      <div class="dock" id="dock">
         <button class="sbtn" id="btnSnap" title="Snapshot (S)" aria-label="Snapshot">📸</button>
         <button class="sbtn rec" id="btnRec" title="Record clip (R)" aria-label="Record">⏺</button>
-        <button class="sbtn" id="btnTeleport" title="Teleport! (T)" aria-label="Teleport" disabled>⚡
-          <svg id="chargeRing" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/></svg>
-        </button>
+        <div class="jwrap">
+          <button class="jbtn vanish" id="btnVanish" disabled><span class="em">🌀</span>VANISH
+            <svg id="chargeRing" viewBox="0 0 74 74"><circle cx="37" cy="37" r="35"/></svg>
+          </button>
+        </div>
+        <button class="jbtn return" id="btnReturn" disabled><span class="em">✨</span>RETURN</button>
       </div>
     </div>
-    <footer>KageVision Web — every frame is processed on-device. No video ever leaves your browser. <a href="https://github.com/arpitnayan123-bot/Facecam" target="_blank" rel="noopener">Source &amp; desktop app</a></footer>
+    <footer>KageVision Jutsu Cam — every frame is processed on-device. Nothing is uploaded. <a href="https://github.com/arpitnayan123-bot/Facecam" target="_blank" rel="noopener">Source &amp; desktop app</a></footer>
   </section>
 
   <aside class="side">
     <nav class="tabs" id="tabs">
-      <button class="tab on" data-p="camera">🎥 Camera</button>
-      <button class="tab" data-p="background">🖼️ Background</button>
-      <button class="tab" data-p="teleport">⚡ Teleport</button>
+      <button class="tab on" data-p="jutsu">🌀 Jutsu</button>
+      <button class="tab" data-p="timing">⏱️ Timing</button>
+      <button class="tab" data-p="room">🏠 Room</button>
       <button class="tab" data-p="settings">⚙️ Settings</button>
-      <button class="tab" data-p="help">❓ Help</button>
+      <button class="tab" data-p="help">❓ Meet Help</button>
     </nav>
 
-    <div class="panel on" id="panel-camera">
-      <h3>Camera</h3>
-      <p class="sub">Choose your input device. All processing happens on this device.</p>
-      <label style="font-size:12px;color:var(--faint)">Device</label>
-      <select class="field" id="selDevice" style="margin:6px 0 12px"><option>Default camera</option></select>
-      <div class="row"><div class="lbl">Status<small id="resInfo">Resolution —</small></div><span class="chip" id="chipCam2"><i class="dot"></i><span id="chipCam2Txt">off</span></span></div>
-      <div style="display:flex;gap:8px;margin-top:12px">
-        <button class="btn primary" id="btnStart2" style="flex:1">Start</button>
-        <button class="btn" id="btnStop2" style="flex:1">Stop</button>
-      </div>
-      <p class="hint">Shortcut: <span class="kbd">T</span> teleport · <span class="kbd">S</span> snapshot · <span class="kbd">R</span> record · <span class="kbd">M</span> mirror · <span class="kbd">F</span> fullscreen</p>
+    <div class="panel on" id="panel-jutsu">
+      <h3>Choose your jutsu</h3>
+      <p class="sub">All 13 are wired to both the vanish and the return. Click one, then hit VANISH.</p>
+      <div class="jgrid" id="jutsuGrid"></div>
+      <h3 style="margin-top:16px">Speed preset</h3>
+      <div class="presets" id="presets"></div>
     </div>
 
-    <div class="panel" id="panel-background">
-      <h3>Background</h3>
-      <p class="sub">AI person matting keeps you in frame and replaces everything behind you.</p>
-      <div class="optgrid" id="bgGrid">
-        <button class="opt on" data-bg="off"><span class="ic">🚫</span><span class="nm">Original</span></button>
-        <button class="opt" data-bg="black"><span class="ic">⬛</span><span class="nm">Black</span></button>
-        <button class="opt" data-bg="blur"><span class="ic">🌫️</span><span class="nm">Blur</span></button>
-        <button class="opt" data-bg="studio"><span class="ic">🎬</span><span class="nm">Studio</span></button>
-        <button class="opt" data-bg="neon"><span class="ic">🌃</span><span class="nm">Neon</span></button>
-        <button class="opt" data-bg="sunset"><span class="ic">🌅</span><span class="nm">Sunset</span></button>
-        <button class="opt" data-bg="image"><span class="ic">📁</span><span class="nm">Custom…</span></button>
+    <div class="panel" id="panel-timing">
+      <h3>Jutsu timing</h3>
+      <p class="sub">How fast you disappear, how long you stay gone, and how fast you return.</p>
+      <div class="sliderlbl"><span>Vanish animation</span><b id="vDurTxt">1.2s</b></div>
+      <input type="range" id="vDur" min="0.4" max="3" step="0.1" value="1.2">
+      <div class="sliderlbl"><span>Return animation</span><b id="rDurTxt">0.9s</b></div>
+      <input type="range" id="rDur" min="0.4" max="3" step="0.1" value="0.9">
+      <div class="row" style="margin-top:6px">
+        <div class="lbl">Auto-return<small>Reappear automatically after a while</small></div>
+        <label class="sw"><input type="checkbox" id="swAuto"><i></i></label>
       </div>
-      <input type="file" id="bgFile" accept="image/*" style="display:none">
-      <div id="blurRow" style="display:none;margin-top:12px">
-        <label style="font-size:12px;color:var(--faint)">Blur strength <span id="blurVal">12</span>px</label>
-        <input type="range" id="blurAmt" min="4" max="28" step="1" value="12">
+      <div id="autoRow" style="display:none">
+        <div class="sliderlbl"><span>Hidden time</span><b id="holdTxt">10s</b></div>
+        <input type="range" id="hold" min="2" max="30" step="1" value="10">
       </div>
-      <div class="note" id="bgNote">The AI model (~2 MB) loads once, the first time you pick a background.</div>
-      <div class="err" id="bgErr">AI background model failed to load. Check your connection and reload, or keep using effects &amp; capture.</div>
+      <div class="note">Leave auto-return <b>off</b> to stay hidden until you press RETURN (or flash a two-hand seal).</div>
     </div>
 
-    <div class="panel" id="panel-teleport">
-      <h3>Teleport Style</h3>
-      <p class="sub">Pick the effect that plays when you trigger a teleport.</p>
-      <div class="stylegrid" id="styleGrid"></div>
-      <h3 style="margin-top:16px">Gesture Trigger</h3>
-      <div class="row"><div class="lbl">Hand gestures<small>Hold a ninja sign ~0.2s to teleport</small></div>
-        <label class="sw"><input type="checkbox" id="swGest"><i></i></label></div>
-      <div style="margin-top:10px">
-        <label style="font-size:12px;color:var(--faint)">Trigger sign</label>
-        <select class="field" id="selSign" style="margin-top:6px">
-          <option value="any">Any ninja sign (open palm)</option>
-          <option value="seal">Two-hand seal</option>
-        </select>
+    <div class="panel" id="panel-room">
+      <h3>What the meeting sees while you're gone</h3>
+      <div class="jgrid" id="roomGrid">
+        <button class="jtile on" data-room="plate"><span class="ic">🏠</span><span class="nm">Empty room</span></button>
+        <button class="jtile" data-room="black"><span class="ic">⬛</span><span class="nm">Black</span></button>
+        <button class="jtile" data-room="blur"><span class="ic">🌫️</span><span class="nm">Frozen blur</span></button>
+        <button class="jtile" data-room="studio"><span class="ic">🎬</span><span class="nm">Studio</span></button>
+        <button class="jtile" data-room="neon"><span class="ic">🌃</span><span class="nm">Neon</span></button>
+        <button class="jtile" data-room="sunset"><span class="ic">🌅</span><span class="nm">Sunset</span></button>
+        <button class="jtile" data-room="image"><span class="ic">📁</span><span class="nm">Custom…</span></button>
       </div>
-      <div style="margin-top:10px">
-        <label style="font-size:12px;color:var(--faint)">Cooldown <span id="cdVal">2.5</span>s</label>
-        <input type="range" id="cdAmt" min="1" max="8" step="0.5" value="2.5">
-      </div>
-      <div class="note">Stand back so your hand fits in frame. When the ⚡ ring charges, the jutsu fires. Tip: <span class="kbd">T</span> also works.</div>
+      <input type="file" id="roomFile" accept="image/*" style="display:none">
+      <h3 style="margin-top:16px">Empty-room capture</h3>
+      <p class="sub" id="roomHint">The app quietly learns your background while you're visible. For a perfect result: <b>step out of frame</b>, click Recapture, step back in.</p>
+      <button class="btn amber wide" id="btnCapture">📸&nbsp; Recapture empty room (3s)</button>
+      <div class="covbar"><i id="covFill"></i></div>
+      <div class="err" id="roomErr">AI model failed to load — Empty-room mode needs it. Black / gradients still work.</div>
     </div>
 
     <div class="panel" id="panel-settings">
-      <h3>Display</h3>
-      <div class="row"><div class="lbl">Mirror preview<small>Selfie view — flips output for you and the recording</small></div>
+      <h3>Camera</h3>
+      <div class="row"><div class="lbl">Mirror preview<small>Selfie view — also flips recordings</small></div>
         <label class="sw"><input type="checkbox" id="swMirror" checked><i></i></label></div>
+      <div class="row"><div class="lbl">Camera quality<small>Request HD from the camera</small></div>
+        <select class="field" id="selRes" style="width:auto">
+          <option value="720">720p</option><option value="960">960p</option><option value="480">480p</option>
+        </select></div>
+      <h3 style="margin-top:14px">Gestures</h3>
+      <div class="row"><div class="lbl">Hand signs<small>Open palm 0.25s = vanish · Two-hand seal = return</small></div>
+        <label class="sw"><input type="checkbox" id="swGest" checked><i></i></label></div>
       <h3 style="margin-top:14px">Performance</h3>
       <div class="row"><div class="lbl">Quality<small>Lower = smoother on older phones</small></div>
         <select class="field" id="selQuality" style="width:auto">
           <option value="auto">Auto</option><option value="high">High</option><option value="lite">Lite</option>
         </select></div>
-      <div class="row"><div class="lbl">AI processing rate<small>Segmentation frames per second cap</small></div>
-        <select class="field" id="selFps" style="width:auto">
-          <option value="30">30 fps</option><option value="20">20 fps</option><option value="15">15 fps</option>
-        </select></div>
-      <h3 style="margin-top:14px">About</h3>
-      <ul class="oklist">
-        <li>Web adaptation of the KageVision desktop app</li>
-        <li>MediaPipe AI models run fully on-device</li>
-        <li>No account, no license, no upload</li>
-      </ul>
-      <button class="btn wide" id="btnReset" style="margin-top:12px">Reset settings</button>
+      <button class="btn wide" id="btnReset" style="margin-top:14px">Reset all settings</button>
     </div>
 
     <div class="panel" id="panel-help">
-      <h3>Use it as a webcam</h3>
-      <p class="sub">Browsers can't create a system virtual camera, so feed this page into your meeting app like this:</p>
+      <h3>Use it in Google Meet</h3>
+      <div class="numstep"><span class="n">1</span><span>Open this page, enable the camera, step out of frame and click <b>Recapture empty room</b>.</span></div>
+      <div class="numstep"><span class="n">2</span><span>In <b>OBS Studio</b>: Sources → + → <b>Browser</b> → paste this page's URL → OK.</span></div>
+      <div class="numstep"><span class="n">3</span><span>In OBS click <b>Start Virtual Camera</b>.</span></div>
+      <div class="numstep"><span class="n">4</span><span>In Google Meet: Settings → Video → camera = <b>OBS Virtual Camera</b>. Now VANISH does it live.</span></div>
+      <div class="note amber">Shortcuts: <span class="kbd">V</span> vanish · <span class="kbd">B</span> return · <span class="kbd">S</span> snapshot · <span class="kbd">R</span> record · <span class="kbd">M</span> mirror · <span class="kbd">F</span> fullscreen</div>
+      <h3 style="margin-top:14px">Gestures</h3>
       <ul class="oklist">
-        <li><b>Desktop (Zoom / Meet / Teams):</b> open this page in <b>OBS</b> as a Browser Source, then start <b>OBS Virtual Camera</b> and select it in your app.</li>
-        <li><b>OBS steps:</b> Sources → + → Browser → paste this page's URL → OK → Start Virtual Camera.</li>
-        <li><b>Android / iPhone:</b> record a clip (⏺) and share it, or point another device's camera at your screen.</li>
+        <li><b>Open palm</b> held ~0.25s → vanish (ring charges on the button)</li>
+        <li><b>Two-hand seal</b> → return</li>
+        <li>Palm only works while visible — no accidental double-vanishes</li>
       </ul>
-      <h3 style="margin-top:16px">Gestures</h3>
-      <ul class="oklist">
-        <li>Open palm = ninja sign. Enable in the ⚡ Teleport panel.</li>
-        <li>Two-hand seal = both palms together, fingers up.</li>
-        <li>Hold the sign ~0.2s until the ring charges.</li>
-      </ul>
-      <h3 style="margin-top:16px">Privacy</h3>
-      <p class="sub">Camera frames never leave your device. The AI models are downloaded once from Google's CDN and run in-browser via WebAssembly/WebGPU.</p>
-      <h3 style="margin-top:16px">Desktop app (Windows)</h3>
-      <p class="sub">The original KageVision WPF app with true virtual-camera output lives on the <span class="kbd">desktop-app</span> branch of this repo.</p>
-      <a class="btn wide" href="https://github.com/arpitnayan123-bot/Facecam/archive/refs/heads/desktop-app.zip">⬇️ Download Windows version (.zip)</a>
-      <p class="hint">Unzip → run <span class="kbd">1-Setup-VirtualCamera.bat</span> as admin → open KageVision.exe.</p>
+      <h3 style="margin-top:14px">Privacy</h3>
+      <p class="sub">Frames never leave your device. MediaPipe models load once from Google's CDN and run in-browser (WASM/WebGPU).</p>
+      <h3 style="margin-top:14px">Desktop app</h3>
+      <p class="sub">The original Windows app with native virtual camera output (no OBS needed) is on the desktop-app branch.</p>
+      <a class="btn wide" href="https://github.com/arpitnayan123-bot/Facecam/archive/refs/heads/desktop-app.zip">⬇️ Download Windows version</a>
     </div>
   </aside>
 </main>
-</div>
 
 <div id="toaster"></div>
 <div id="loading"><div class="spin"></div><div id="loadingTxt">Loading AI model…</div></div>
 <script type="module">
-/* ================= KageVision Web ================= */
+/* ================= KageVision Jutsu Cam v2 ================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const LS='kagevision-web-v1';
-const state={mirror:true,bg:'off',blur:12,style:'random',gestures:false,gestureMode:'any',cooldown:2.5,quality:'auto',fpsCap:30};
+const LS='kagevision-jutsu-v2';
+const state={jutsu:'smoke',vanishDur:1.2,returnDur:0.9,autoReturn:false,holdSec:10,
+  room:'plate',blur:14,mirror:true,gestures:true,quality:'auto',res:720};
 try{Object.assign(state,JSON.parse(localStorage.getItem(LS)||'{}'));}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}};
 
 const video=$('#cam'), out=$('#output'), hero=$('#hero'), stage=$('#stage');
 const octx=out.getContext('2d');
-let stream=null, camOn=false, facing='user', deviceInfos=[];
+let stream=null, camOn=false;
 
-/* ---------- toasts ---------- */
+/* ---------- helpers ---------- */
 function toast(msg,type='',ms=3800){
   const t=document.createElement('div'); t.className='toast '+type; t.textContent=msg;
   $('#toaster').appendChild(t); setTimeout(()=>{t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),320);},ms);
 }
-function setChip(which,mode,txt){
-  const map={cam:[$('#chipCam'),$('#chipCamTxt'),$('#chipCam2'),$('#chipCam2Txt')],cam2:[$('#chipCam2'),$('#chipCam2Txt')],gest:[$('#chipGesture'),$('#chipGestureTxt')],rec:[$('#chipRec'),$('#chipRecTxt')]};
-  const els=map[which]; if(!els) return;
-  for(let i=0;i<els.length;i+=2){ els[i].className='chip '+(mode||''); els[i+1].textContent=txt; }
-}
 function setLoading(on,txt){ $('#loading').classList.toggle('show',!!on); if(txt)$('#loadingTxt').textContent=txt; }
-function showErr(box,msg){ const e=$(box); if(msg){e.textContent=msg; e.classList.add('show');} else e.classList.remove('show'); }
+function showErr(id,msg){ const e=$(id); if(msg){e.textContent=msg; e.classList.add('show');} else e.classList.remove('show'); }
+function setStatus(){
+  const p=$('#statusPill'), t=$('#statusTxt');
+  const map={off:['','CAMERA OFF'],visible:['','● VISIBLE'],vanishing:['hidden','● VANISHING…'],
+    hidden:['hidden','● HIDDEN — EMPTY ROOM'],returning:['','● RETURNING…']};
+  const m=map[phase]||['','CAMERA OFF'];
+  p.className='statuspill '+(phase==='hidden'?'hidden':'');
+  t.textContent=m[1];
+  stage.classList.toggle('hiddenphase',phase==='hidden');
+  $('#hiddenBanner').classList.toggle('show',phase==='hidden');
+  $('#btnVanish').disabled=!(camOn&&phase==='visible');
+  $('#btnReturn').disabled=!(camOn&&phase==='hidden');
+  document.title=phase==='hidden'?'[HIDDEN] KageVision — Jutsu Cam':'KageVision — Jutsu Cam for Google Meet';
+}
+function fmtD(v){ return (+v).toFixed(1)+'s'; }
 
 /* ---------- tabs ---------- */
 $$('#tabs .tab').forEach(b=>b.addEventListener('click',()=>{
@@ -373,78 +398,94 @@ $$('#tabs .tab').forEach(b=>b.addEventListener('click',()=>{
   $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='panel-'+b.dataset.p));
 }));
 
-/* ---------- styles grid ---------- */
-const STYLES=[
-  ['random','Random','🎲'],['apparition','Apparition','👻'],['beam','Beam','🔆'],['blink','Blink','🌓'],
-  ['crows','Crows','🐦'],['flash','Flash','🌟'],['leaves','Leaves','🍃'],['lightning','Lightning','⚡'],
-  ['portal','Portal','🌀'],['rain','Rain','🌧️'],['smoke','Smoke Burst','💨'],['speed','Speed','🚄'],
-  ['substitution','Substitution','🪵'],['vortex','Vortex','🌪️']
+/* ---------- jutsu grid ---------- */
+const JUTSUS=[
+  ['smoke','Smoke Burst','💨'],['substitution','Substitution','🪵'],['lightning','Lightning','⚡'],
+  ['apparition','Apparition','👻'],['crows','Crows','🐦'],['leaves','Leaves','🍃'],
+  ['portal','Portal','🌀'],['vortex','Vortex','🌪️'],['beam','Beam','🔆'],
+  ['speed','Speed','🚄'],['blink','Blink','🌓'],['flash','Flash','🌟'],
+  ['rain','Rain','🌧️']
 ];
-$('#styleGrid').innerHTML=STYLES.map(([id,nm,ic])=>`<button class="opt${state.style===id?' on':''}" data-st="${id}"><span class="ic">${ic}</span><span class="nm">${nm}</span></button>`).join('');
-$$('#styleGrid .opt').forEach(b=>b.addEventListener('click',()=>{
-  state.style=b.dataset.st; save();
-  $$('#styleGrid .opt').forEach(x=>x.classList.toggle('on',x===b));
-}));
+$('#jutsuGrid').innerHTML=JUTSUS.map(([id,nm,ic])=>`<button class="jtile${state.jutsu===id?' on':''}" data-j="${id}"><span class="ic">${ic}</span><span class="nm">${nm}</span></button>`).join('');
+function syncJutsuUI(){ $$('#jutsuGrid .jtile').forEach(x=>x.classList.toggle('on',x.dataset.j===state.jutsu)); }
+$$('#jutsuGrid .jtile').forEach(b=>b.addEventListener('click',()=>{ state.jutsu=b.dataset.j; save(); syncJutsuUI(); }));
 
-/* ---------- background panel ---------- */
-$$('#bgGrid .opt').forEach(b=>b.addEventListener('click',()=>{
-  if(b.dataset.bg==='image'&&!bgImage){$('#bgFile').click(); return;}
-  applyBg(b.dataset.bg);
-}));
-function applyBg(v){
-  state.bg=v; save();
-  $$('#bgGrid .opt').forEach(x=>x.classList.toggle('on',x.dataset.bg===v));
-  $('#blurRow').style.display=v==='blur'?'block':'none';
-  if(v!=='off') ensureSeg();
+/* ---------- presets + timing ---------- */
+const PRESETS=[['snappy','Snappy','Naruto-fast',0.7,0.5],['cinematic','Cinematic','Anime episode',1.2,0.9],['dramatic','Dramatic','Boss fight',2.2,1.6]];
+$('#presets').innerHTML=PRESETS.map(([id,nm,sub])=>`<button class="preset" data-p="${id}"><b>${nm}</b>${sub}</button>`).join('');
+function syncPresets(){
+  $$('#presets .preset').forEach(x=>x.classList.toggle('on',
+    PRESETS.some(p=>p[0]===x.dataset.p&&p[3]===state.vanishDur&&p[4]===state.returnDur)));
 }
-$('#blurAmt').addEventListener('input',e=>{state.blur=+e.target.value; save(); $('#blurVal').textContent=state.blur;});
-$('#bgFile').addEventListener('change',e=>{
+$$('#presets .preset').forEach(b=>b.addEventListener('click',()=>{
+  const p=PRESETS.find(x=>x[0]===b.dataset.p);
+  state.vanishDur=p[3]; state.returnDur=p[4]; save();
+  $('#vDur').value=p[3]; $('#rDur').value=p[4];
+  $('#vDurTxt').textContent=fmtD(p[3]); $('#rDurTxt').textContent=fmtD(p[4]);
+  $$('#presets .preset').forEach(x=>x.classList.toggle('on',x===b));
+}));
+$('#vDur').value=state.vanishDur; $('#vDurTxt').textContent=fmtD(state.vanishDur);
+$('#rDur').value=state.returnDur; $('#rDurTxt').textContent=fmtD(state.returnDur);
+$('#vDur').addEventListener('input',e=>{state.vanishDur=+e.target.value; save(); $('#vDurTxt').textContent=fmtD(state.vanishDur); $$('#presets .preset').forEach(x=>x.classList.remove('on'));});
+$('#rDur').addEventListener('input',e=>{state.returnDur=+e.target.value; save(); $('#rDurTxt').textContent=fmtD(state.returnDur); $$('#presets .preset').forEach(x=>x.classList.remove('on'));});
+$('#swAuto').checked=state.autoReturn;
+$('#swAuto').addEventListener('change',e=>{state.autoReturn=e.target.checked; save(); $('#autoRow').style.display=state.autoReturn?'block':'none';});
+$('#autoRow').style.display=state.autoReturn?'block':'none';
+$('#hold').value=state.holdSec; $('#holdTxt').textContent=state.holdSec+'s';
+$('#hold').addEventListener('input',e=>{state.holdSec=+e.target.value; save(); $('#holdTxt').textContent=state.holdSec+'s';});
+
+/* ---------- room ---------- */
+function syncRoomUI(){ $$('#roomGrid .jtile').forEach(x=>x.classList.toggle('on',x.dataset.room===state.room)); }
+$$('#roomGrid .jtile').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.room==='image'&&!roomImage){$('#roomFile').click(); return;}
+  state.room=b.dataset.room; save(); syncRoomUI();
+  if(state.room==='plate') ensureSeg();
+}));
+$('#roomFile').addEventListener('change',e=>{
   const f=e.target.files[0]; if(!f) return;
-  const img=new Image(); img.onload=()=>{bgImage=img; applyBg('image'); toast('Custom background applied','ok');};
+  const img=new Image(); img.onload=()=>{roomImage=img; state.room='image'; save(); syncRoomUI(); toast('Custom backdrop applied','ok');};
   img.onerror=()=>toast('Could not read that image','err');
   img.src=URL.createObjectURL(f);
 });
+$('#btnCapture').addEventListener('click',startCaptureBurst);
 
-/* ---------- teleport panel ---------- */
-$('#swGest').checked=state.gestures;
-$('#swGest').addEventListener('change',e=>{state.gestures=e.target.checked; save(); syncGestChip(); if(state.gestures) ensureHands();});
-$('#selSign').value=state.gestureMode;
-$('#selSign').addEventListener('change',e=>{state.gestureMode=e.target.value; save();});
-$('#cdAmt').value=state.cooldown; $('#cdVal').textContent=state.cooldown;
-$('#cdAmt').addEventListener('input',e=>{state.cooldown=+e.target.value; save(); $('#cdVal').textContent=state.cooldown;});
-function syncGestChip(){
-  if(!state.gestures) setChip('gest','','Gestures: OFF');
-  else setChip('gest','ok','Gestures: ON');
-}
-syncGestChip();
-
-/* ---------- settings panel ---------- */
+/* ---------- settings ---------- */
 $('#swMirror').checked=state.mirror;
 $('#swMirror').addEventListener('change',e=>{state.mirror=e.target.checked; save();});
+$('#swGest').checked=state.gestures;
+$('#swGest').addEventListener('change',e=>{state.gestures=e.target.checked; save(); if(state.gestures) ensureHands();});
 $('#selQuality').value=state.quality;
 $('#selQuality').addEventListener('change',e=>{state.quality=e.target.value; save();});
-$('#selFps').value=String(state.fpsCap);
-$('#selFps').addEventListener('change',e=>{state.fpsCap=+e.target.value; save();});
+$('#selRes').value=String(state.res);
+$('#selRes').addEventListener('change',e=>{state.res=+e.target.value; save(); if(camOn) startCam();});
 $('#btnReset').addEventListener('click',()=>{localStorage.removeItem(LS); location.reload();});
+$('#btnFull').addEventListener('click',()=>{
+  if(document.fullscreenElement) document.exitFullscreen();
+  else stage.requestFullscreen?.().catch(()=>toast('Fullscreen not available','warn'));
+});
 
-/* ---------- camera ---------- */
+/* ---------- camera (front-facing only) ---------- */
 async function startCam(){
-  if(!navigator.mediaDevices?.getUserMedia){ showErr('#heroErr','Camera API unavailable. If you opened this file directly, serve it over HTTPS (e.g. via Vercel) instead.'); return; }
-  $('#btnStart').disabled=true; setChip('cam','warn','Starting…');
+  if(!navigator.mediaDevices?.getUserMedia){
+    showErr('#heroErr','Camera API unavailable. If you opened this file directly, serve it over HTTPS (e.g. the Vercel link) instead.'); return;
+  }
+  $('#btnStart').disabled=true; setStatus();
   try{
     stopStream(false);
-    const v=state.__dev?{deviceId:{exact:state.__dev}}:{facingMode:facing,width:{ideal:1280},height:{ideal:720}};
-    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:v});
+    stream=await navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{facingMode:'user', width:{ideal:state.res*16/9}, height:{ideal:state.res}}
+    });
     video.srcObject=stream; await video.play();
     camOn=true; hero.classList.add('off'); showErr('#heroErr',null);
-    $('#btnTeleport').disabled=false; $('#btnStart').disabled=false;
-    setChip('cam','ok','Camera live'); setChip('cam2','ok','live');
-    fillDevices(); updateRes();
-    toast('Camera started','ok');
+    phase='visible'; setStatus(); updateCovUI();
+    if(FLAGS.seg&&state.room==='plate') ensureSeg();
+    if(FLAGS.hands&&state.gestures) ensureHands();
+    toast('Camera live — step out of frame and capture your empty room for the cleanest vanish','ok',5200);
   }catch(err){
-    $('#btnStart').disabled=false; setChip('cam','bad','Camera error'); setChip('cam2','bad','error');
+    $('#btnStart').disabled=false; phase='off'; setStatus();
     let m='Camera error: '+err.name;
-    if(err.name==='NotAllowedError') m='Camera permission denied. Allow camera access in your browser (padlock icon → Site settings → Camera → Allow), then click again.';
+    if(err.name==='NotAllowedError') m='Camera permission denied. Allow camera access (padlock icon → Site settings → Camera → Allow), then click again.';
     else if(err.name==='NotFoundError') m='No camera found on this device.';
     else if(err.name==='NotReadableError') m='Camera is in use by another app. Close it and retry.';
     if(location.protocol==='file:') m+=' Note: cameras only work on HTTPS pages — open the deployed site.';
@@ -453,38 +494,37 @@ async function startCam(){
 }
 function stopStream(toastIt=true){
   if(recActive) stopRec();
+  clearTimeout(autoTimer); autoTimer=null; tr=null;
   if(stream){stream.getTracks().forEach(t=>t.stop()); stream=null;}
-  video.srcObject=null; camOn=false;
-  hero.classList.remove('off'); $('#btnTeleport').disabled=true;
-  setChip('cam','','Camera off'); setChip('cam2','','off'); $('#resInfo').textContent='Resolution —';
+  video.srcObject=null; camOn=false; phase='off';
+  hero.classList.remove('off'); setStatus();
   if(toastIt) toast('Camera stopped');
 }
-async function fillDevices(){
-  try{
-    deviceInfos=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
-    const sel=$('#selDevice'); sel.innerHTML='';
-    deviceInfos.forEach((d,i)=>{const o=document.createElement('option'); o.value=d.deviceId; o.textContent=d.label||('Camera '+(i+1)); sel.appendChild(o);});
-    if(state.__dev){sel.value=state.__dev;}
-  }catch(e){}
-}
-$('#selDevice').addEventListener('change',e=>{state.__dev=e.target.value||null; save(); if(camOn) startCam();});
-function updateRes(){ $('#resInfo').textContent=video.videoWidth?`Resolution ${video.videoWidth}×${video.videoHeight}`:'Resolution —'; }
-video.addEventListener('loadedmetadata',updateRes);
 $('#btnStart').addEventListener('click',startCam);
-$('#btnStart2').addEventListener('click',startCam);
-$('#btnStop').addEventListener('click',()=>stopStream());
-$('#btnStop2').addEventListener('click',()=>stopStream());
-$('#btnFlip').addEventListener('click',()=>{facing=facing==='user'?'environment':'user'; if(camOn)startCam();});
-$('#btnFull').addEventListener('click',()=>{
-  if(document.fullscreenElement) document.exitFullscreen();
-  else stage.requestFullscreen?.().catch(()=>toast('Fullscreen not available','warn'));
-});
 /* ================= AI (MediaPipe, on-device) ================= */
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const SEG_MODEL='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
 const HAND_MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task';
+/* subsystem kill-switches for diagnostics: ?noseg&nohands&noplate&nofx&nobd&noalpha */
+const _P=new URLSearchParams(location.search);
+const FLAGS={seg:!_P.has('noseg'),
+  hands:!_P.has('nohands'),
+  plate:!_P.has('noplate'),
+  fx:!_P.has('nofx'),
+  bd:!_P.has('nobd'),
+  fadealpha:!_P.has('noalpha'),
+  vidmix:_P.has('vidmix')};
+function isSoftwareGL(){
+  try{
+    const c=document.createElement('canvas').getContext('webgl2');
+    const ext=c&&c.getExtension('WEBGL_debug_renderer_info');
+    const r=ext?String(c.getParameter(ext.UNMASKED_RENDERER_WEBGL)):'';
+    return !r||/swiftshader|llvmpipe|software|basic render|angle \(google/i.test(r);
+  }catch(e){ return true; }
+}
+const SOFT_GL=isSoftwareGL();
 let vision=null, fileset=null, segmenter=null, handLandmarker=null;
-let segState='idle', handState='idle', bgImage=null, invertMask=null, invertN=0, invertSum=0, maskReady=false;
+let segState='idle', handState='idle', roomImage=null, invertMask=null, invertN=0, invertSum=0;
 
 async function loadVision(){
   if(!vision) vision=await import(MP+'/vision_bundle.mjs');
@@ -492,14 +532,15 @@ async function loadVision(){
 }
 async function ensureSeg(){
   if(segState!=='idle') return segState==='ready';
-  segState='loading'; setLoading(true,'Loading background AI model…'); applyBg(state.bg);
+  segState='loading'; setLoading(true,'Loading AI person model…');
   try{
     await loadVision();
+    const want=SOFT_GL?'CPU':'GPU';
     const opts=d=>({baseOptions:{modelAssetPath:SEG_MODEL,delegate:d},runningMode:'VIDEO',outputCategoryMask:false,outputConfidenceMasks:true});
-    try{ segmenter=await vision.ImageSegmenter.createFromOptions(fileset,opts('GPU')); }
+    try{ segmenter=await vision.ImageSegmenter.createFromOptions(fileset,opts(want)); }
     catch(e){ segmenter=await vision.ImageSegmenter.createFromOptions(fileset,opts('CPU')); }
-    segState='ready'; toast('Background AI ready','ok');
-  }catch(e){ console.error('seg load failed',e); segState='failed'; $('#bgErr').classList.add('show'); toast('AI background model failed to load — effects and capture still work','err',6000); }
+    segState='ready'; toast('AI person model ready','ok');
+  }catch(e){ console.error('seg load failed',e); segState='failed'; $('#roomErr').classList.add('show'); toast('AI model failed to load — Empty-room mode unavailable; Black/gradients still work','err',6000); }
   finally{ setLoading(false); }
   return segState==='ready';
 }
@@ -508,210 +549,366 @@ async function ensureHands(){
   handState='loading'; setLoading(true,'Loading gesture AI model…');
   try{
     await loadVision();
+    const want=SOFT_GL?'CPU':'GPU';
     const opts=d=>({baseOptions:{modelAssetPath:HAND_MODEL,delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:0.5});
-    try{ handLandmarker=await vision.HandLandmarker.createFromOptions(fileset,opts('GPU')); }
+    try{ handLandmarker=await vision.HandLandmarker.createFromOptions(fileset,opts(want)); }
     catch(e){ handLandmarker=await vision.HandLandmarker.createFromOptions(fileset,opts('CPU')); }
-    handState='ready'; toast('Gesture AI ready — hold a ninja sign to teleport','ok');
-  }catch(e){ console.error('hands load failed',e); handState='failed'; state.gestures=false; $('#swGest').checked=false; save(); syncGestChip(); toast('Gesture AI unavailable on this device','err'); }
+    handState='ready'; toast('Gestures ready — open palm to vanish, two-hand seal to return','ok',4500);
+  }catch(e){ console.error('hands load failed',e); handState='failed'; $('#swGest').checked=false; state.gestures=false; save(); toast('Gesture AI unavailable on this device','err'); }
   finally{ setLoading(false); }
   return handState==='ready';
 }
 
-/* ================= render pipeline ================= */
-const frameC=document.createElement('canvas'), fctx=frameC.getContext('2d');
-const personC=document.createElement('canvas'), pctx=personC.getContext('2d');
+/* ================= segmentation ================= */
 const maskC=document.createElement('canvas'), mctx=maskC.getContext('2d');
-let grads={built:false,g:{}};
-function buildGrads(w,h){
-  const L=(x0,y0,x1,y1,stops)=>{const g=fctx.createLinearGradient(x0,y0,x1,y1); stops.forEach(([o,c])=>g.addColorStop(o,c)); return g;};
-  const R=(x,y,r,stops)=>{const g=fctx.createRadialGradient(x,y,0,x,y,r); stops.forEach(([o,c])=>g.addColorStop(o,c)); return g;};
-  grads.g.studio=R(w*0.5,h*0.32,Math.max(w,h)*0.75,[[0,'#3b4a6b'],[0.55,'#1c2438'],[1,'#0a0e18']]);
-  grads.g.neon=L(0,h*0.25,w,h,[[0,'#312e81'],[0.55,'#701a75'],[1,'#0f0a1e']]);
-  grads.g.sunset=L(0,0,0,h,[[0,'#f59e0b'],[0.5,'#c2410c'],[1,'#431407']]);
-  grads.built=true;
+const personC=document.createElement('canvas'), pctx=personC.getContext('2d');
+const segInC=document.createElement('canvas'), segInCtx=segInC.getContext('2d',{willReadFrequently:false});
+const handInC=document.createElement('canvas'), handInCtx=handInC.getContext('2d',{willReadFrequently:false});
+let lastMask=null, lastMaskW=0, lastMaskH=0, segTs=0, lastSegT=0;
+let perf={segMs:0,handMs:0,raf:16,n:0};
+function modelInput(c,cctx,targetW){
+  const w=video.videoWidth,h=video.videoHeight;
+  const th=Math.max(2,Math.round(targetW*h/w));
+  if(c.width!==targetW||c.height!==th){ c.width=targetW; c.height=th; }
+  cctx.drawImage(video,0,0,targetW,th);
+  return c;
 }
-function drawBg(w,h){
-  const bg=state.bg;
-  if(bg==='off'){ fctx.drawImage(video,0,0,w,h); return; }
-  if(bg==='black'){ fctx.fillStyle='#000'; fctx.fillRect(0,0,w,h); return; }
-  if(bg==='blur'){ fctx.filter=`blur(${state.blur}px)`; fctx.drawImage(video,-w*0.03,-h*0.03,w*1.06,h*1.06); fctx.filter='none'; return; }
-  if(bg==='image'&&bgImage){
-    const iw=bgImage.width, ih=bgImage.height, s=Math.max(w/iw,h/ih), dw=iw*s, dh=ih*s;
-    fctx.drawImage(bgImage,(w-dw)/2,(h-dh)/2,dw,dh); return;
-  }
-  if(!grads.built||grads.w!==w) { grads.w=w; buildGrads(w,h); }
-  fctx.fillStyle=grads.g[bg]||'#000'; fctx.fillRect(0,0,w,h);
-}
-let procTimes=[], lastSegT=0, frameNo=0;
-function calcSkip(){
-  if(state.quality==='high') return 1;
-  if(state.quality==='lite') return 2;
-  const avg=procTimes.length?procTimes.reduce((a,b)=>a+b,0)/procTimes.length:0;
-  return avg>70?3:avg>34?2:1;
-}
-function runSeg(now){
-  const t0=performance.now();
+function handSkipN(){ return state.quality==='high'?1:state.quality==='lite'?3:2; }
+function segIntMs(){ return state.quality==='high'?420:state.quality==='lite'?700:520; }
+function runSeg(tNow){
+  if(segState!=='ready'||!video.videoWidth) return;
+  segTs=Math.max(segTs+1,Math.round(tNow));
   let res=null;
-  try{ res=segmenter.segmentForVideo?segmenter.segmentForVideo(video,t0):segmenter.segment(video,t0); }
-  catch(e){ res=null; }
+  const t0=performance.now();
+  const input=modelInput(segInC,segInCtx,512);
+  try{ res=segmenter.segmentForVideo?segmenter.segmentForVideo(input,segTs):segmenter.segment(input,segTs); }
+  catch(e){ return; }
   try{
     if(!res||!res.confidenceMasks||!res.confidenceMasks.length) return;
     const mask=res.confidenceMasks[0], arr=mask.getAsFloat32Array(), mw=mask.width, mh=mask.height;
-    if(mw===0||mh===0) return;
+    if(!mw||!mh) return;
     if(invertMask===null){
       let s=0; for(let i=0;i<arr.length;i++) s+=arr[i];
       invertSum+=s/arr.length; invertN++;
       if(invertN>=14) invertMask=(invertSum/invertN)>0.55;
     }
     const inv=invertMask===true;
+    lastMask=new Uint8Array(mw*mh); lastMaskW=mw; lastMaskH=mh;
     const img=mctx.createImageData(mw,mh), d=img.data;
     for(let i=0;i<arr.length;i++){
       const p=inv?1-arr[i]:arr[i];
       const a=p<=0.42?0:p>=0.62?1:(p-0.42)/0.2;
+      lastMask[i]=a>0.15?1:0;
       const j=i*4; d[j]=255; d[j+1]=255; d[j+2]=255; d[j+3]=a*255;
     }
-    if(maskC.width!==mw){maskC.width=mw;} if(maskC.height!==mh){maskC.height=mh;}
-    mctx.putImageData(img,0,0); maskReady=true;
-    procTimes.push(performance.now()-t0); if(procTimes.length>30) procTimes.shift();
+    if(maskC.width!==mw) maskC.width=mw;
+    if(maskC.height!==mh) maskC.height=mh;
+    mctx.putImageData(img,0,0);
+    perf.segMs=performance.now()-t0;
   } finally { try{res&&res.close&&res.close();}catch(e){} }
 }
-
-/* ================= gestures ================= */
-const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function countExt(h){
-  const w=h[0]; let n=0;
-  const pairs=[[8,6,1.15],[12,10,1.15],[16,14,1.15],[20,18,1.15],[4,2,1.3]];
-  for(const [tip,pip,k] of pairs){ if(dist(h[tip],w)>dist(h[pip],w)*k) n++; }
-  return n;
+function grabFreshMask(){
+  if(segState!=='ready') return false;
+  runSeg(performance.now());
+  return maskC.width>0 && lastMask;
 }
-const ringEl=$('#chargeRing').firstElementChild;
-function ring(p){ ringEl.style.strokeDashoffset=String(188.5*(1-Math.min(1,Math.max(0,p)))); }
-let chargeStart=null, lastFire=0;
-function runHands(now){
-  if(state.gestures&&handState==='idle'){ ensureHands(); return; }
-  if(!state.gestures||handState!=='ready') return;
-  if(state.quality==='lite'&&frameNo%2) return;
-  let res=null;
-  try{ res=handLandmarker.detectForVideo(video,now); }catch(e){ return; }
-  const hands=(res&&res.landmarks)||[];
-  let label='', fire=false;
-  if(hands.length){
-    const open=hands.map(countExt);
-    const palm=open[0]>=4||(hands[1]&&open[1]>=4);
-    const seal=hands.length>=2&&open[0]>=2&&open[1]>=2&&dist(hands[0][8],hands[1][8])<(dist(hands[0][0],hands[0][9])+dist(hands[1][0],hands[1][9]))*0.45;
-    const cond=state.gestureMode==='seal'?seal:palm;
-    label=seal?'Two-hand seal!':(palm?'Ninja sign detected':'Hands: '+hands.length);
-    if(cond&&!fxActive){
-      if(chargeStart===null) chargeStart=now;
-      const pr=(now-chargeStart)/200;
-      ring(pr);
-      if(pr>=1&&now-lastFire>state.cooldown*1000){ lastFire=now; chargeStart=null; ring(0); fire=true; }
-    } else { chargeStart=null; ring(0); }
-  } else { chargeStart=null; ring(0); label='Show a hand'; }
-  setChip('gest',fire?'ok':(hands.length?'warn':''),label);
-  if(fire) triggerTeleport();
+
+/* ================= empty-room plate ================= */
+let plateC=null, plateCtx=null, plateCov=null, plateFilled=0, plateW=0, plateH=0;
+let workC=null, workCtx=null, stampC=null, stampCtx=null, lastAccT=0, captureBurstUntil=0;
+function initPlate(){
+  const w=out.width, h=out.height;
+  plateW=Math.max(1,w>>1); plateH=Math.max(1,h>>1);
+  plateC=document.createElement('canvas'); plateC.width=plateW; plateC.height=plateH;
+  plateCtx=plateC.getContext('2d',{willReadFrequently:true});
+  workC=document.createElement('canvas'); workC.width=plateW; workC.height=plateH;
+  workCtx=workC.getContext('2d',{willReadFrequently:true});
+  stampC=document.createElement('canvas'); stampC.width=plateW; stampC.height=plateH;
+  stampCtx=stampC.getContext('2d',{willReadFrequently:true});
+  plateCov=new Uint8Array(plateW*plateH); plateFilled=0;
+  updateCovUI();
+}
+function plateCoverage(){ return (plateW&&plateH)?plateFilled/(plateW*plateH):0; }
+function updateCovUI(){ $('#covFill').style.width=(plateCoverage()*100).toFixed(0)+'%'; }
+function startCaptureBurst(){
+  if(!camOn){ toast('Start the camera first','warn'); return; }
+  if(segState==='failed'){ showErr('#roomErr','AI model failed to load. Empty-room mode needs it — Black / gradients still work.'); return; }
+  if(segState==='idle') ensureSeg();
+  if(plateC){ plateCov.fill(0); plateFilled=0; plateCtx.clearRect(0,0,plateW,plateH); }
+  captureBurstUntil=performance.now()+3200;
+  toast('Capturing empty room — step out of frame NOW!','warn',3000);
+  setTimeout(()=>{ if(captureBurstUntil) toast('Room captured — step back in','ok'); },3100);
+  setTimeout(()=>toast('Tip: capture again if anything of you is frozen in the room','ok',4000),6500);
+}
+function accumulatePlate(now){
+  if(!plateC) initPlate();
+  const burst=captureBurstUntil>0;
+  const rate=burst?380:(state.quality==='lite'?1200:820);
+  if(now-lastAccT<rate) return;
+  lastAccT=now;
+  if(burst&&performance.now()>captureBurstUntil){ captureBurstUntil=0; updateCovUI(); return; }
+  if(!lastMask||!video.videoWidth) return;
+  workCtx.drawImage(video,0,0,plateW,plateH);
+  let img;
+  try{ img=workCtx.getImageData(0,0,plateW,plateH); }catch(e){ return; }
+  const px=img.data, mw=lastMaskW, mh=lastMaskH;
+  const stamp=stampCtx.createImageData(plateW,plateH);
+  const sp=stamp.data;
+  for(let y=0;y<plateH;y++){
+    const my=Math.min(mh-1,(y/plateH*mh)|0);
+    for(let x=0;x<plateW;x++){
+      const i=y*plateW+x, j=i*4;
+      if(plateCov[i]) continue;
+      const mx=Math.min(mw-1,(x/plateW*mw)|0);
+      if(lastMask[my*mw+mx]) continue;   // person — skip
+      sp[j]=px[j]; sp[j+1]=px[j+1]; sp[j+2]=px[j+2]; sp[j+3]=255;
+      plateCov[i]=1; plateFilled++;
+    }
+  }
+  stampCtx.putImageData(stamp,0,0);
+  plateCtx.drawImage(stampC,0,0);
+  updateCovUI();
+}
+
+/* ================= phase engine ================= */
+let phase='off', tr=null, hiddenBd=null, hiddenJutsu=null, autoTimer=null;
+function ease(t){ return t*t*(3-2*t); }
+function makeBlurredFrame(){
+  const c=document.createElement('canvas'); c.width=out.width; c.height=out.height;
+  const cx=c.getContext('2d');
+  cx.filter=`blur(${state.blur}px)`;
+  cx.drawImage(video,-out.width*.03,-out.height*.03,out.width*1.06,out.height*1.06);
+  cx.filter='none';
+  return c;
+}
+const GRADS={};
+function drawGradientFill(cx,w,h,mode){
+  let g=GRADS[mode];
+  if(!g||g.w!==w||g.h!==h){
+    if(mode==='studio'){ g=cx.createRadialGradient(w*.5,h*.3,0,w*.5,h*.3,Math.max(w,h)*.8); g.addColorStop(0,'#3b4a6b'); g.addColorStop(.55,'#1c2438'); g.addColorStop(1,'#0a0e18'); }
+    else if(mode==='neon'){ g=cx.createLinearGradient(0,h*.2,w,h); g.addColorStop(0,'#312e81'); g.addColorStop(.55,'#701a75'); g.addColorStop(1,'#0f0a1e'); }
+    else { g=cx.createLinearGradient(0,0,0,h); g.addColorStop(0,'#f59e0b'); g.addColorStop(.5,'#c2410c'); g.addColorStop(1,'#431407'); }
+    g.w=w; g.h=h; GRADS[mode]=g;
+  }
+  cx.fillStyle=g; cx.fillRect(0,0,w,h);
+}
+function buildBackdrop(){
+  const w=out.width, h=out.height, mode=state.room;
+  if(mode==='plate'&&segState==='ready'){
+    return {kind:'plate', holeFill:makeBlurredFrame(), cov:plateCoverage()};
+  }
+  if(mode==='black') return {kind:'fill', fill:'#000'};
+  if(mode==='blur') return {kind:'canvas', c:makeBlurredFrame()};
+  if(mode==='image'&&roomImage) return {kind:'image', img:roomImage};
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  drawGradientFill(c.getContext('2d'),w,h,(mode==='studio'||mode==='neon'||mode==='sunset')?mode:'studio');
+  return {kind:'canvas', c};
+}
+function drawBackdrop(bd){
+  const w=out.width, h=out.height;
+  if(bd.kind==='fill'){ octx.fillStyle=bd.fill; octx.fillRect(0,0,w,h); }
+  else if(bd.kind==='canvas'){ octx.drawImage(bd.c,0,0); }
+  else if(bd.kind==='image'){
+    const iw=bd.img.width, ih=bd.img.height, s=Math.max(w/iw,h/ih);
+    octx.drawImage(bd.img,(w-iw*s)/2,(h-ih*s)/2,iw*s,ih*s);
+  }
+  else if(bd.kind==='plate'){
+    if(bd.holeFill) octx.drawImage(bd.holeFill,0,0);
+    if(plateC) octx.drawImage(plateC,0,0,w,h);
+  }
+}
+function beginTransition(dir){
+  const hasMask=grabFreshMask();
+  const bd=buildBackdrop();
+  tr={dir, t0:performance.now(), dur:(dir==='out'?state.vanishDur:state.returnDur)*1000,
+      jutsu:state.jutsu, bd, hasMask, parts:makeParts(state.jutsu)};
+  phase=dir==='out'?'vanishing':'returning';
+  setStatus();
+  if(dir==='out'){
+    hiddenBd=bd; hiddenJutsu=state.jutsu;
+    if(state.autoReturn){
+      clearTimeout(autoTimer);
+      autoTimer=setTimeout(()=>{ if(phase==='hidden') triggerReturn(); }, state.holdSec*1000);
+    }
+  }
+}
+function triggerVanish(){
+  if(!camOn||phase!=='visible') return;
+  beginTransition('out');
+}
+function triggerReturn(){
+  if(!camOn||phase!=='hidden') return;
+  clearTimeout(autoTimer); autoTimer=null;
+  beginTransition('in');
+}
+function finishTransition(){
+  if(tr.dir==='out'){
+    phase='hidden';
+    toast('You vanished — the meeting sees an empty room','ok',3000);
+    if(state.room==='plate'&&plateCoverage()<0.5) toast('Room capture is rough — step out and Recapture for a cleaner vanish','warn',5200);
+  } else {
+    phase='visible'; toast("You're back",'ok',2000);
+  }
+  tr=null; setStatus();
+}
+function alphaFor(jutsu,t,dir){
+  const base=dir==='out'?1-ease(t):ease(t);
+  if(jutsu==='blink'){
+    const gate=(Math.floor(t*6)%2===0)?1:0.3;
+    return base*gate;
+  }
+  if(jutsu==='lightning'){
+    const flick=(Math.floor(t*9)%3===0)?0.25:1;
+    return base*flick;
+  }
+  return base;
+}
+function drawTransition(now){
+  const w=out.width, h=out.height;
+  const t=Math.min(1,(now-tr.t0)/tr.dur);
+  octx.save();
+  if(state.mirror){ octx.translate(w,0); octx.scale(-1,1); }
+  if(FLAGS.bd) drawBackdrop(tr.bd);
+  else { octx.fillStyle='#000'; octx.fillRect(0,0,w,h); }
+  const a=FLAGS.fadealpha?alphaFor(tr.jutsu,t,tr.dir):1;
+  if(tr.hasMask){
+    pctx.clearRect(0,0,w,h);
+    pctx.drawImage(video,0,0,w,h);
+    pctx.globalCompositeOperation='destination-in';
+    pctx.imageSmoothingEnabled=true; pctx.imageSmoothingQuality='high';
+    pctx.drawImage(maskC,0,0,w,h);
+    pctx.globalCompositeOperation='source-over';
+    octx.globalAlpha=a;
+    octx.drawImage(personC,0,0,w,h);
+    octx.globalAlpha=1;
+  } else {
+    octx.globalAlpha=a;
+    octx.drawImage(video,0,0,w,h);
+    octx.globalAlpha=1;
+  }
+  octx.restore();
+  if(FLAGS.fx) drawJutsu(octx,w,h,now,tr.jutsu,tr.dir,t,tr.parts);
+  if(t>=1) finishTransition();
+}
+let logC=null;
+function drawLogIdle(ctx,w,h,now){
+  if(!logC||logC.width!==w||logC.height!==h){
+    logC=document.createElement('canvas'); logC.width=w; logC.height=h;
+    const cx=logC.getContext('2d');
+    const s=Math.min(w,h)*.3;
+    cx.font=`${s}px serif`; cx.textAlign='center'; cx.textBaseline='middle';
+    cx.shadowColor='rgba(0,0,0,.5)'; cx.shadowBlur=16;
+    cx.fillText('🪵',w/2,h/2+s*.55);
+  }
+  const bob=Math.sin(now/600)*Math.min(w,h)*.012;
+  ctx.save(); ctx.globalAlpha=.96; ctx.drawImage(logC,0,bob); ctx.restore();
 }
 
 /* ================= main loop ================= */
+let frameNo=0, lastRaf=0;
 function loop(now){
   requestAnimationFrame(loop);
   if(!camOn||!video.videoWidth) return;
-  const W=video.videoWidth, H=video.videoHeight;
-  if(out.width!==W||out.height!==H){ out.width=W; out.height=H; frameC.width=W; frameC.height=H; personC.width=W; personC.height=H; grads.built=false; }
+  if(lastRaf){ const d=now-lastRaf; perf.raf=perf.raf*0.9+d*0.1; }
+  lastRaf=now;
+  const w=video.videoWidth, h=video.videoHeight;
+  if(out.width!==w||out.height!==h){ out.width=w; out.height=h; plateC=null; if(phase==='visible') initPlate(); }
   frameNo++;
-  /* AI throttling */
-  if(state.bg!=='off'&&segState==='idle') ensureSeg();
-  const skip=calcSkip();
-  if(state.bg!=='off'&&segState==='ready'&&now-lastSegT>=1000/state.fpsCap&&frameNo%skip===0){ lastSegT=now; runSeg(now); }
-  /* compose background layer */
-  drawBg(W,H);
-  /* draw person over background using AI mask */
-  if(state.bg!=='off'&&segState==='ready'&&maskReady){
-    pctx.drawImage(video,0,0,W,H);
-    pctx.globalCompositeOperation='destination-in';
-    pctx.imageSmoothingEnabled=true; pctx.imageSmoothingQuality='high';
-    pctx.drawImage(maskC,0,0,W,H);
-    pctx.globalCompositeOperation='source-over';
-    fctx.drawImage(personC,0,0,W,H);
+  if(phase==='visible'){
+    octx.save();
+    if(state.mirror){ octx.translate(w,0); octx.scale(-1,1); }
+    octx.drawImage(video,0,0,w,h);
+    octx.restore();
+    if(FLAGS.vidmix) drawJutsu(octx,w,h,now,state.jutsu,'out',(now/1200)%1,makePartsCached(state.jutsu));
+    if(FLAGS.seg){
+      if(segState==='idle') ensureSeg();
+      if(segState==='ready'&&now-lastSegT>=segIntMs()){ lastSegT=now; runSeg(now); if(FLAGS.plate&&state.room==='plate') accumulatePlate(now); }
+    }
+    if(FLAGS.hands){
+      if(state.gestures&&handState==='idle') ensureHands();
+      if(state.gestures&&handState==='ready') hands(now);
+    }
   }
-  /* mirrored final draw */
-  octx.save();
-  if(state.mirror){ octx.translate(W,0); octx.scale(-1,1); }
-  octx.drawImage(frameC,0,0,W,H);
-  octx.restore();
-  /* hands + effects */
-  runHands(now);
-  drawFX(octx,W,H,now);
+  else if(phase==='vanishing'||phase==='returning'){ drawTransition(now); }
+  else if(phase==='hidden'){
+    octx.save();
+    if(state.mirror){ octx.translate(w,0); octx.scale(-1,1); }
+    drawBackdrop(hiddenBd);
+    octx.restore();
+    if(hiddenJutsu==='substitution') drawLogIdle(octx,w,h,now);
+    if(state.gestures&&handState==='ready') hands(now);
+  }
 }
 requestAnimationFrame(loop);
-/* ================= teleport effects ================= */
-const FX_DUR=1150;
-let fx=null, fxActive=false;
-function triggerTeleport(){
-  if(!camOn){ toast('Start the camera first','warn'); return; }
-  if(fxActive) return;
-  const id=state.style==='random'?STYLES[1+Math.floor(Math.random()*13)][0]:state.style;
-  const snap=document.createElement('canvas'); snap.width=frameC.width; snap.height=frameC.height;
-  snap.getContext('2d').drawImage(frameC,0,0);
-  fx={id,t0:performance.now(),snap,parts:makeParts(id)};
-  fxActive=true;
-}
-function drawFX(ctx,w,h,now){
-  if(!fx) return;
-  const t=(now-fx.t0)/FX_DUR;
-  if(t>=1){ fx=null; fxActive=false; return; }
-  const fn=FXFN[fx.id]; if(fn) fn(ctx,w,h,t,fx);
-}
+/* ================= jutsu effects ================= */
 const R=Math.random, TAU=Math.PI*2;
 function makeParts(id){
   const P={};
-  if(id==='smoke'||id==='substitution'){ P.puffs=Array.from({length:id==='substitution'?85:70},()=>({a:R()*TAU,v:.25+R()*.75,s:.10+R()*.22,g:R()})); }
-  if(id==='crows'){ P.birds=Array.from({length:12},()=>({x:-.1, y:.15+R()*.6, vx:.25+R()*.4, vy:(R()-.5)*.16, s:.5+R()*.8, ph:R()*TAU})); }
-  if(id==='leaves'){ P.leaves=Array.from({length:42},()=>({x:R(),y:-.05*R()+R()*.3,vy:.5+R()*.6,ph:R()*TAU,sw:.05+R()*.1,rs:(R()-.5)*9,s:.5+R()*.9,c:R()<.5?'#84cc16':(R()<.5?'#f59e0b':'#22c55e')})); }
-  if(id==='rain'){ P.drops=Array.from({length:90},()=>({x:R(),y0:R(),len:.06+R()*.1,sp:.8+R()*.9,wd:1+R()*1.6})); }
-  if(id==='speed'){ P.lines=Array.from({length:36},()=>({y:R(),x0:R(),len:.15+R()*.3,sp:.6+R()*.8,wd:1+R()*2})); }
-  if(id==='vortex'){ P.ps=Array.from({length:64},()=>({a:R()*TAU,r:.15+R()*.4,va:2+R()*3,vr:.3+R()*.5,s:2+R()*4,c:R()<.5?'139,92,246':'56,189,248'})); }
-  if(id==='lightning'){ P.bolts=Array.from({length:3},()=>{const pts=[[.5+ (R()-.5)*.3,0]]; let x=pts[0][0]; for(let i=1;i<8;i++){x+=(R()-.5)*.16; pts.push([x,i/7]);} return pts;}); }
+  if(id==='smoke'||id==='substitution'){ P.puffs=Array.from({length:id==='substitution'?20:16},()=>({a:R()*TAU,v:.3+R()*.8,s:.10+R()*.20,g:R()})); }
+  if(id==='crows'){ P.birds=Array.from({length:10},()=>({x:-.12, y:.12+R()*.62, vx:.28+R()*.42, vy:(R()-.5)*.16, s:.5+R()*.85, ph:R()*TAU})); }
+  if(id==='leaves'){ P.leaves=Array.from({length:24},()=>({x:R(),y:R()*.3,vy:.5+R()*.6,ph:R()*TAU,sw:.05+R()*.1,rs:(R()-.5)*9,s:.5+R()*.9,c:R()<.5?'#84cc16':(R()<.5?'#f59e0b':'#22c55e')})); }
+  if(id==='rain'){ P.drops=Array.from({length:50},()=>({x:R(),y0:R(),len:.06+R()*.1,sp:.8+R()*.9,wd:1+R()*1.6})); }
+  if(id==='speed'){ P.lines=Array.from({length:24},()=>({y:R(),x0:R(),len:.15+R()*.32,sp:.6+R()*.9,wd:1+R()*2})); }
+  if(id==='vortex'){ P.ps=Array.from({length:40},()=>({a:R()*TAU,r:.15+R()*.42,va:2+R()*3.2,vr:.3+R()*.5,s:2+R()*4.2,c:R()<.5?'245,158,11':'45,212,191'})); }
+  if(id==='lightning'){ P.bolts=Array.from({length:3},()=>{const pts=[[.42+R()*.16,0]]; let x=pts[0][0]; for(let i=1;i<8;i++){x+=(R()-.5)*.16; pts.push([x,i/7]);} return pts;}); }
+  if(id==='portal'){ P.seed=R()*TAU; }
   return P;
 }
+let puffSprite=null;
 function smokePuff(ctx,x,y,r,alpha){
-  const g=ctx.createRadialGradient(x,y,0,x,y,r);
-  g.addColorStop(0,`rgba(235,238,245,${.85*alpha})`); g.addColorStop(.6,`rgba(190,196,210,${.5*alpha})`); g.addColorStop(1,'rgba(160,166,180,0)');
-  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
+  if(!puffSprite){
+    puffSprite=document.createElement('canvas'); puffSprite.width=64; puffSprite.height=64;
+    const c=puffSprite.getContext('2d');
+    const g=c.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,'rgba(238,241,246,1)'); g.addColorStop(.55,'rgba(196,203,216,.62)'); g.addColorStop(1,'rgba(160,166,180,0)');
+    c.fillStyle=g; c.beginPath(); c.arc(32,32,32,0,TAU); c.fill();
+  }
+  if(alpha<=0) return;
+  ctx.globalAlpha=Math.max(0,Math.min(1,alpha));
+  ctx.drawImage(puffSprite,x-r,y-r,r*2,r*2);
+  ctx.globalAlpha=1;
 }
+function now2(i){ return performance.now()/1000+i; }
 const FXFN={
-  apparition(ctx,w,h,t,fx){
-    const a=(1-t);
-    ctx.save();
-    ctx.globalAlpha=a*.55; const s=1+t*.25;
-    ctx.drawImage(fx.snap,(w-w*s)/2,(h-h*s)/2-t*h*.18,w*s,h*s);
-    ctx.globalAlpha=a*.35; ctx.globalCompositeOperation='screen';
-    ctx.drawImage(fx.snap,(w-w*.7)/2-t*w*.12,(h-h*.7)/2+t*h*.08,w*.7,h*.7);
-    ctx.globalAlpha=a*.4;
-    for(let i=0;i<4;i++){ ctx.strokeStyle=`rgba(139,92,246,${.5*a})`; ctx.lineWidth=3; ctx.beginPath();
-      ctx.arc(w/2,h/2,h*.2+i*h*.07+t*h*.2,now2(i*1.6),now2(i*1.6)+2.2); ctx.stroke(); }
+  smoke(ctx,w,h,t,dir,P){ smokeBurst(ctx,w,h,t,P,1); },
+  substitution(ctx,w,h,t,dir,P){
+    smokeBurst(ctx,w,h,t,P,1.3);
+    const pop=Math.min(1,Math.max(0,(dir==='out'?t-0.25:1-t-0.25)/0.2));
+    if(pop>0){
+      const s=Math.min(w,h)*.34*pop;
+      ctx.save(); ctx.globalAlpha=Math.min(1,pop*1.4)*Math.min(1,(1-Math.abs(2*t-1))*3);
+      ctx.font=`${s}px serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=12;
+      ctx.fillText('🪵',w/2,h/2+s*.1); ctx.restore();
+    }
+  },
+  lightning(ctx,w,h,t,dir,P){
+    const env=Math.sin(Math.min(1,t)*Math.PI);
+    ctx.save(); ctx.globalAlpha=env; ctx.lineCap='round'; ctx.lineJoin='round';
+    for(const pts of P.bolts){
+      ctx.shadowColor='#fde047'; ctx.shadowBlur=28;
+      ctx.strokeStyle='#fef9c3'; ctx.lineWidth=6;
+      ctx.beginPath(); pts.forEach(([px,py],i)=>i?ctx.lineTo(px*w,py*h):ctx.moveTo(px*w,py*h)); ctx.stroke();
+      ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2.2; ctx.stroke();
+    }
+    ctx.shadowBlur=0; ctx.fillStyle=`rgba(250,240,180,${.3*env})`; ctx.fillRect(0,0,w,h);
     ctx.restore();
   },
-  beam(ctx,w,h,t,fx){
-    const a=Math.sin(Math.min(1,t*1.1)*Math.PI);
-    const y=h*t*1.1-h*.05, bh=h*.16;
-    const g=ctx.createLinearGradient(0,y-bh,0,y+bh);
-    g.addColorStop(0,'rgba(56,189,248,0)'); g.addColorStop(.5,`rgba(186,230,253,${.9*a})`); g.addColorStop(1,'rgba(56,189,248,0)');
-    ctx.fillStyle=g; ctx.fillRect(0,y-bh,w,bh*2);
-    ctx.fillStyle=`rgba(255,255,255,${.75*a})`; ctx.fillRect(0,y-2.5,w,5);
-  },
-  blink(ctx,w,h,t,fx){
-    const k=Math.floor(t*4), ph=t*4-k;
-    const a=(1-ph)*.9;
-    ctx.save(); ctx.globalAlpha=a*.92; ctx.fillStyle='#04060a'; ctx.fillRect(0,0,w,h);
-    ctx.globalAlpha=a*.85; const s=1+ph*.08;
-    ctx.drawImage(fx.snap,(w-w*s)/2,(h-h*s)/2,w*s,h*s); ctx.restore();
-  },
-  crows(ctx,w,h,t,fx){
+  apparition(ctx,w,h,t,dir,P){
+    const env=Math.sin(Math.min(1,t)*Math.PI)*(1-t*.4);
     ctx.save();
-    for(const b of fx.parts.birds){
-      const x=(b.x+b.vx*t*1.6)*w, y=(b.y+b.vy*t)*h+h*.15*Math.sin(t*9+b.ph), s=b.s*Math.min(w,h)*.045;
-      ctx.globalAlpha=(1-t)*.95; ctx.strokeStyle='#0a0c10'; ctx.lineWidth=Math.max(2,s*.28); ctx.lineCap='round';
+    ctx.globalAlpha=env*.5;
+    ctx.strokeStyle=`rgba(245,158,11,${.6*env})`; ctx.lineWidth=3;
+    for(let i=0;i<4;i++){ ctx.beginPath(); ctx.arc(w/2,h/2,h*(.2+i*.07)+t*h*.25*(dir==='out'?1:-.2),now2(i*1.7),now2(i*1.7)+2.1); ctx.stroke(); }
+    ctx.restore();
+  },
+  crows(ctx,w,h,t,dir,P){
+    ctx.save();
+    for(const b of P.birds){
+      const prog=dir==='out'?t:1-t;
+      const x=(b.x+b.vx*prog*1.7)*w, y=(b.y+b.vy*prog)*h+h*.15*Math.sin(t*9+b.ph), s=b.s*Math.min(w,h)*.045;
+      ctx.globalAlpha=Math.min(1,(1-t)*1.3)*.95;
+      ctx.strokeStyle='#0a0c10'; ctx.lineWidth=Math.max(2,s*.28); ctx.lineCap='round';
       const fl=Math.sin(now2(b.ph)*7)*.7;
       ctx.beginPath();
       ctx.moveTo(x-s,y+s*fl); ctx.quadraticCurveTo(x-s*.4,y-s*.8,x,y);
@@ -719,80 +916,74 @@ const FXFN={
     }
     ctx.restore();
   },
-  flash(ctx,w,h,t,fx){
-    for(const p of [0.06,0.4,0.72]){
-      const a=Math.max(0,1-Math.abs(t-p)*11);
-      if(a>0){ ctx.fillStyle=`rgba(255,255,255,${.92*a})`; ctx.fillRect(0,0,w,h); }
-    }
-  },
-  leaves(ctx,w,h,t,fx){
+  leaves(ctx,w,h,t,dir,P){
     ctx.save();
-    for(const l of fx.parts.leaves){
-      const x=(l.x+Math.sin(t*7+l.ph)*l.sw)*w, y=(l.y+l.vy*t)*h, s=l.s*Math.min(w,h)*.022;
-      ctx.globalAlpha=(1-t)*.95; ctx.translate(x,y); ctx.rotate(l.rs*t+l.ph);
+    for(const l of P.leaves){
+      const prog=dir==='out'?t:1-t;
+      const x=(l.x+Math.sin(t*7+l.ph)*l.sw)*w, y=(l.y+l.vy*prog)*h, s=l.s*Math.min(w,h)*.022;
+      ctx.globalAlpha=(1-t)*.95;
+      ctx.translate(x,y); ctx.rotate(l.rs*t+l.ph);
       ctx.fillStyle=l.c; ctx.beginPath(); ctx.ellipse(0,0,s,s*.45,0,0,TAU); ctx.fill();
       ctx.setTransform(1,0,0,1,0,0);
     }
     ctx.restore();
   },
-  lightning(ctx,w,h,t,fx){
-    const a=Math.pow(1-t,1.6);
-    ctx.save(); ctx.globalAlpha=a; ctx.lineCap='round'; ctx.lineJoin='round';
-    for(const pts of fx.parts.bolts){
-      ctx.shadowColor='#fde047'; ctx.shadowBlur=26;
-      ctx.strokeStyle='#fef9c3'; ctx.lineWidth=6;
-      ctx.beginPath(); pts.forEach(([px,py],i)=>i?ctx.lineTo(px*w,py*h):ctx.moveTo(px*w,py*h)); ctx.stroke();
-      ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2; ctx.stroke();
-    }
-    ctx.shadowBlur=0; ctx.fillStyle=`rgba(250,240,180,${.28*a})`; ctx.fillRect(0,0,w,h);
-    ctx.restore();
-  },
-  portal(ctx,w,h,t,fx){
-    const a=(1-t)*(t<.15?t/.15:1), r=Math.min(w,h)*(.12+t*.42), cx=w/2, cy=h/2;
-    ctx.save(); ctx.globalAlpha=a;
+  portal(ctx,w,h,t,dir,P){
+    const env=(1-t)*(t<.12?t/.12:1);
+    const r=Math.min(w,h)*(.1+t*.45), cx=w/2, cy=h/2;
+    ctx.save(); ctx.globalAlpha=env;
     const g=ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r);
-    g.addColorStop(0,'#8b5cf6'); g.addColorStop(1,'#22d3ee');
-    ctx.strokeStyle=g; ctx.lineWidth=Math.max(6,r*.12); ctx.shadowColor='#8b5cf6'; ctx.shadowBlur=30;
+    g.addColorStop(0,'#f59e0b'); g.addColorStop(1,'#2dd4bf');
+    ctx.strokeStyle=g; ctx.lineWidth=Math.max(6,r*.12); ctx.shadowColor='#f59e0b'; ctx.shadowBlur=32;
     ctx.beginPath(); ctx.arc(cx,cy,r,0,TAU); ctx.stroke();
-    ctx.lineWidth=Math.max(2,r*.04);
-    for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(cx,cy,r*.72,i*2.1+now2(0)*2,i*2.1+now2(0)*2+1.5); ctx.stroke(); }
+    ctx.lineWidth=Math.max(2,r*.045);
+    for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(cx,cy,r*.72,i*2.1+now2(0)*2*(dir==='out'?1:-1),i*2.1+now2(0)*2*(dir==='out'?1:-1)+1.5); ctx.stroke(); }
     ctx.restore();
   },
-  rain(ctx,w,h,t,fx){
+  rain(ctx,w,h,t,dir,P){
     ctx.save(); ctx.strokeStyle='rgba(186,230,253,.85)'; ctx.lineCap='round';
-    for(const d of fx.parts.drops){
-      const y=((d.y0+t*d.sp*1.4)%1.15-0.075)*h, x=d.x*w;
+    for(const d of P.drops){
+      const y=((d.y0+t*d.sp*1.4)%1.15-.075)*h, x=d.x*w;
       ctx.globalAlpha=(1-t)*.8; ctx.lineWidth=d.wd;
       ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-d.len*w*.06,y+d.len*h); ctx.stroke();
     }
     ctx.restore();
   },
-  smoke(ctx,w,h,t,fx){ smokeBurst(ctx,w,h,t,fx,1); },
-  substitution(ctx,w,h,t,fx){
-    smokeBurst(ctx,w,h,t,fx,1.25);
-    if(t>.3){
-      const pop=Math.min(1,(t-.3)/.25), sc=Math.min(w,h)*.34*pop*(1+.06*Math.sin(now2(0)*6));
-      ctx.save(); ctx.globalAlpha=Math.min(1,(1-t)*1.6)*pop; ctx.font=`${sc}px serif`;
-      ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=12;
-      ctx.fillText('🪵',w/2,h/2+sc*.12); ctx.restore();
-    }
+  beam(ctx,w,h,t,dir,P){
+    const env=Math.sin(Math.min(1,t*1.05)*Math.PI);
+    const y=(dir==='out'?t:1-t)*h*1.1-h*.05, bh=h*.16;
+    const g=ctx.createLinearGradient(0,y-bh,0,y+bh);
+    g.addColorStop(0,'rgba(45,212,191,0)'); g.addColorStop(.5,`rgba(224,255,250,${.9*env})`); g.addColorStop(1,'rgba(45,212,191,0)');
+    ctx.fillStyle=g; ctx.fillRect(0,y-bh,w,bh*2);
+    ctx.fillStyle=`rgba(255,255,255,${.7*env})`; ctx.fillRect(0,y-2.5,w,5);
   },
-  speed(ctx,w,h,t,fx){
+  speed(ctx,w,h,t,dir,P){
     ctx.save();
-    for(const l of fx.parts.lines){
-      const x=((l.x0+t*l.sp)%1.3-0.15)*w, y=l.y*h;
+    for(const l of P.lines){
+      const x=((l.x0+t*l.sp*(dir==='out'?1:-.2))%1.3-.15)*w, y=l.y*h;
       ctx.globalAlpha=(1-t)*.8; ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=l.wd; ctx.lineCap='round';
       ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+l.len*w,y); ctx.stroke();
     }
-    ctx.globalAlpha=(1-t)*.25; ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+    ctx.globalAlpha=(1-t)*.22; ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
     ctx.restore();
   },
-  vortex(ctx,w,h,t,fx){
+  blink(ctx,w,h,t,dir,P){
+    for(const p of [.12,.4,.68]){
+      const a=Math.max(0,1-Math.abs(t-p)*10);
+      if(a>0){ ctx.fillStyle=`rgba(4,6,10,${.9*a})`; ctx.fillRect(0,0,w,h); }
+    }
+  },
+  flash(ctx,w,h,t,dir,P){
+    for(const p of [.06,.4,.72]){
+      const a=Math.max(0,1-Math.abs(t-p)*11);
+      if(a>0){ ctx.fillStyle=`rgba(255,255,255,${.92*a})`; ctx.fillRect(0,0,w,h); }
+    }
+  },
+  vortex(ctx,w,h,t,dir,P){
     ctx.save(); ctx.globalAlpha=(1-t);
-    const cx=w/2, cy=h/2, mr=Math.min(w,h)*.5;
-    for(const p of fx.parts.ps){
-      const ang=p.a+t*p.va, r=p.r*mr*(1-t*.55);
+    const cx=w/2, cy=h/2, mr=Math.min(w,h)*.5, sgn=dir==='out'?1:-1;
+    for(const p of P.ps){
+      const ang=p.a+t*p.va*sgn, r=p.r*mr*(dir==='out'?1-t*.55:.35+t*.65);
       const x=cx+Math.cos(ang)*r, y=cy+Math.sin(ang)*r*.7;
       ctx.fillStyle=`rgba(${p.c},${.9*(1-t)})`;
       ctx.shadowColor=`rgba(${p.c},.9)`; ctx.shadowBlur=8;
@@ -801,16 +992,65 @@ const FXFN={
     ctx.restore();
   }
 };
-function smokeBurst(ctx,w,h,t,fx,dens){
+function smokeBurst(ctx,w,h,t,P,dens){
   const cx=w/2, cy=h*.55, mr=Math.min(w,h);
-  for(const p of fx.parts.puffs){
-    const r=(p.g*.2+p.s*(.5+t*dens))*mr*.9;
-    const x=cx+Math.cos(p.a)*(t*.9*p.g+.06)*mr*.9;
-    const y=cy+Math.sin(p.a)*(t*.9*p.g+.06)*mr*.55-t*.22*mr*p.g;
+  for(const p of P.puffs){
+    const r=(p.g*.15+p.s*(.4+t*dens))*mr*.6;
+    const x=cx+Math.cos(p.a)*(t*.6*p.g+.05)*mr*.8;
+    const y=cy+Math.sin(p.a)*(t*.6*p.g+.05)*mr*.5-t*.18*mr*p.g;
     smokePuff(ctx,x,y,r,(1-t)*.9);
   }
 }
-function now2(i){ return performance.now()/1000+i; }
+const _partsCache={};
+function makePartsCached(id){ if(!_partsCache[id]) _partsCache[id]=makeParts(id); return _partsCache[id]; }
+const effC=document.createElement('canvas'), effCtx=effC.getContext('2d');
+function drawJutsu(ctx,w,h,now,jutsu,dir,t,parts){
+  if(!parts||!Object.keys(parts).length) parts=makeParts(jutsu);
+  const fn=FXFN[jutsu]; if(!fn) return;
+  /* render effects at reduced resolution and upscale — keeps rAF cheap on software renderers */
+  const eh=220, ew=Math.max(2,Math.round(w*eh/h));
+  if(effC.width!==ew||effC.height!==eh){ effC.width=ew; effC.height=eh; }
+  effCtx.clearRect(0,0,ew,eh);
+  fn(effCtx,ew,eh,t,dir,parts);
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(effC,0,0,w,h);
+}
+
+/* ================= gestures ================= */
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function countExt(h){
+  const wr=h[0]; let n=0;
+  const pairs=[[8,6,1.15],[12,10,1.15],[16,14,1.15],[20,18,1.15],[4,2,1.3]];
+  for(const [tip,pip,k] of pairs){ if(dist(h[tip],wr)>dist(h[pip],wr)*k) n++; }
+  return n;
+}
+const ringEl=$('#chargeRing').firstElementChild;
+function ring(p){ ringEl.style.strokeDashoffset=String(220*(1-Math.min(1,Math.max(0,p)))); }
+let chargeStart=null, chargeTarget=null, lastFire=0;
+let handTs=0;
+function hands(now){
+  if(state.quality==='lite'&&frameNo%3) return;
+  if(state.quality!=='lite'&&frameNo%handSkipN()) return;
+  let res=null;
+  const t0=performance.now();
+  const input=modelInput(handInC,handInCtx,480);
+  try{ handTs=Math.max(handTs+1,Math.round(now)); res=handLandmarker.detectForVideo(input,handTs); }
+  catch(e){ return; }
+  perf.handMs=performance.now()-t0;
+  const handsL=(res&&res.landmarks)||[];
+  if(!handsL.length){ chargeStart=null; chargeTarget=null; ring(0); $('#dock').classList.remove('charging'); return; }
+  const open=handsL.map(countExt);
+  const palm=open[0]>=4||(handsL[1]&&open[1]>=4);
+  const seal=handsL.length>=2&&open[0]>=2&&open[1]>=2&&dist(handsL[0][8],handsL[1][8])<(dist(handsL[0][0],handsL[0][9])+dist(handsL[1][0],handsL[1][9]))*.45;
+  const want=palm&&phase==='visible'?'vanish':(seal&&phase==='hidden'?'return':null);
+  if(want&&want!==chargeTarget){ chargeStart=now; chargeTarget=want; }
+  if(want&&now-lastFire>2500){
+    const pr=(now-chargeStart)/250;
+    ring(pr); $('#dock').classList.add('charging');
+    if(pr>=1){ lastFire=now; chargeStart=null; chargeTarget=null; ring(0); $('#dock').classList.remove('charging');
+      if(want==='vanish') triggerVanish(); else triggerReturn(); }
+  } else { chargeStart=null; chargeTarget=null; ring(0); $('#dock').classList.remove('charging'); }
+}
 
 /* ================= capture ================= */
 const ts=()=>new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
@@ -822,7 +1062,7 @@ function snapshot(){
 let recActive=false, recorder=null, chunks=[], recTimer=null, recT0=0;
 function startRec(){
   if(!camOn){ toast('Start the camera first','warn'); return; }
-  if(!('MediaRecorder' in window)||!out.captureStream){ toast('Clip recording is not supported in this browser — snapshots still work','err',5000); return; }
+  if(!('MediaRecorder' in window)||!out.captureStream){ toast('Clip recording is not supported in this browser','err',5000); return; }
   const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
   try{ recorder=new MediaRecorder(out.captureStream(30),mime?{mimeType:mime}:undefined); }
   catch(e){ toast('Recorder failed to start','err'); return; }
@@ -834,27 +1074,62 @@ function startRec(){
     toast('Clip saved','ok');
   };
   recorder.start(250); recActive=true; recT0=Date.now();
-  $('#btnRec').classList.add('on'); setChip('rec','live','REC 0:00');
-  recTimer=setInterval(()=>{ const s=Math.floor((Date.now()-recT0)/1000); setChip('rec','live',`REC ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`); },500);
+  $('#btnRec').classList.add('on');
+  toast('Recording — go vanish','ok');
 }
-function stopRec(){ if(!recActive) return; try{recorder.stop();}catch(e){} recActive=false; clearInterval(recTimer); $('#btnRec').classList.remove('on'); setChip('rec','','REC'); }
+function stopRec(){ if(!recActive) return; try{recorder.stop();}catch(e){} recActive=false; clearInterval(recTimer); $('#btnRec').classList.remove('on'); }
 $('#btnSnap').addEventListener('click',snapshot);
 $('#btnRec').addEventListener('click',()=>recActive?stopRec():startRec());
-$('#btnTeleport').addEventListener('click',triggerTeleport);
+$('#btnVanish').addEventListener('click',triggerVanish);
+$('#btnReturn').addEventListener('click',triggerReturn);
 addEventListener('keydown',e=>{
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   const k=e.key.toLowerCase();
-  if(k==='t') triggerTeleport();
+  if(k==='v') triggerVanish();
+  else if(k==='b') triggerReturn();
   else if(k==='s') snapshot();
   else if(k==='r'){ recActive?stopRec():startRec(); }
   else if(k==='m'){ state.mirror=!state.mirror; $('#swMirror').checked=state.mirror; save(); }
   else if(k==='f') $('#btnFull').click();
 });
 
+/* ================= test hook ================= */
+window.__kv={
+  phase:()=>phase,
+  info:()=>({phase,state:{...state},camOn,plate:plateCoverage(),seg:segState,hand:handState,vw:video.videoWidth,ow:out.width,soft:SOFT_GL,flags:FLAGS,perf:{segMs:+perf.segMs.toFixed(1),handMs:+perf.handMs.toFixed(1),raf:+perf.raf.toFixed(1)}}),
+  jutsu:id=>{ if(FXFN[id]){state.jutsu=id; save(); syncJutsuUI();} },
+  q:q=>{ state.quality=q; save(); },
+  fxstep:which=>{
+    const w=out.width||1280, h=out.height||720;
+    try{
+      if(which==='parts'){ const P=makeParts('smoke'); return 'parts:'+Object.keys(P).map(k=>P[k].length).join(','); }
+      if(which==='sprite'){ smokePuff(octx,300,300,120,.5); return 'sprite-ok'; }
+      if(which==='upscale'){
+        effC.width=390; effC.height=220; effCtx.clearRect(0,0,390,220);
+        if(puffSprite) effCtx.drawImage(puffSprite,20,20,120,120);
+        octx.imageSmoothingEnabled=true; octx.drawImage(effC,0,0,w,h);
+        return 'upscale-ok';
+      }
+      if(which==='full'){ drawJutsu(octx,w,h,performance.now(),'smoke','out',.5,makeParts('smoke')); return 'full-ok'; }
+      return 'bad-step';
+    }catch(e){ return 'ERR:'+e.message; }
+  },
+  vanish:()=>triggerVanish(),
+  ret:()=>triggerReturn(),
+  sample:()=>{
+    try{
+      const w=out.width,h=out.height;
+      const d=octx.getImageData((w/2-60)|0,(h/2-60)|0,120,120).data;
+      let r=0,g=0,b=0; const n=d.length/4;
+      for(let i=0;i<d.length;i+=4){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; }
+      return {cx:[Math.round(r/n),Math.round(g/n),Math.round(b/n)], w, h};
+    }catch(e){ return {err:String(e)}; }
+  }
+};
+
 /* ================= init ================= */
-$('#blurAmt').value=state.blur; $('#blurVal').textContent=state.blur;
-applyBg(state.bg);
-toast('KageVision Web ready — enable the camera to begin','ok',2600);
+syncRoomUI(); syncPresets(); setStatus();
+toast('KageVision ready — enable the camera, then capture your empty room','ok',3200);
 </script>
 </body>
 </html>
