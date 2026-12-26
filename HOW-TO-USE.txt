@@ -1,0 +1,13 @@
+KageVision - Quick Start Guide
+==============================
+
+1. Unzip the entire KageVision folder somewhere permanent (do NOT run from inside the zip).
+2. Double-click "1-Setup-VirtualCamera.bat" once and approve the Windows Admin prompt.
+   This registers the "DirectShow Softcam" virtual camera and firewall rules.
+3. Open "KageVision.exe".
+   - If you need a device-locked code, click "Copy ID" and send your Device ID to the owner.
+   - Paste your Access Code and click "Unlock KageVision".
+4. Pick a Background, open the Teleport panel (lightning icon) to choose an anime style
+   and hand gesture trigger, and select "DirectShow Softcam" in Zoom, Teams, Discord, or OBS.
+
+Keep all files in this folder together.
